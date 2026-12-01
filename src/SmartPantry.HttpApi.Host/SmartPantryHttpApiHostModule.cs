@@ -265,6 +265,7 @@ public class SmartPantryHttpApiHostModule : AbpModule
     {
         var offSection = configuration.GetSection("OpenFoodFacts");
 
+        context.Services.Configure<OpenFoodFactsOptions>(offSection);
         context.Services.AddHttpClient<IExternalProductCatalogClient, OpenFoodFactsProductCatalogClient>(client =>
         {
             client.BaseAddress = new Uri(offSection["BaseUrl"]!);
