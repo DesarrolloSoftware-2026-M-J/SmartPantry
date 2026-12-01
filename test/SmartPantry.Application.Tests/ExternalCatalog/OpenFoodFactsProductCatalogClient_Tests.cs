@@ -59,8 +59,9 @@ public class OpenFoodFactsProductCatalogClient_Tests
         Assert.Equal(HttpMethod.Get, request.Method);
         Assert.Equal("/api/v3/product/3017620422003", request.RequestUri!.AbsolutePath);
         Assert.Equal(
-            "?fields=code,product_name,product_name_es,brands,image_front_url",
-            Uri.UnescapeDataString(request.RequestUri.Query));
+             "?fields=code,product_name,product_name_es,brands,image_front_url," +
+             "categories_tags,ingredients_tags,allergens_tags,nutriscore_grade,nova_group",
+             Uri.UnescapeDataString(request.RequestUri.Query));
     }
 
     [Fact]
