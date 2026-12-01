@@ -1,4 +1,5 @@
 import type { ProductLookupStatus } from './product-lookup-status.enum';
+import type { PagedResultRequestDto } from '@abp/ng.core';
 
 export interface BarcodeLookupInputDto {
   barcode: string;
@@ -10,4 +11,21 @@ export interface ProductLookupResultDto {
   name?: string | null;
   brand?: string | null;
   imageUrl?: string | null;
+}
+
+export interface ProductSearchInputDto extends PagedResultRequestDto {
+  text: string;
+}
+
+export interface ProductSearchItemDto {
+  barcode?: string;
+  name?: string | null;
+  brand?: string | null;
+  imageUrl?: string | null;
+}
+
+export interface ProductSearchResultDto {
+  status?: ProductLookupStatus;
+  totalCount?: number;
+  items?: ProductSearchItemDto[];
 }
