@@ -1,4 +1,6 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
 using Volo.Abp.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 
@@ -53,6 +55,44 @@ public class ProductLookupAppService : SmartPantryAppService, IProductLookupAppS
                 Status = ProductLookupStatus.ServiceUnavailable,
                 Barcode = input.Barcode
             };
+        }
+    }
+    public async Task<ProductSearchResultDto> GetByTextAsync(ProductSearchInputDto input)
+    { 
+       var skipCount = Math.Max(input.SkipCount, 0);
+       var maxResultCount = Math.Clamp(input.MaxResultCount, 1, ProductSearchConsts.MaxPageSize);
+
+        try
+        {
+            var result = await _catalogClient.SearchAsync(input.Text.Trim(), skipCount, maxResultCount);
+
+            if (result.TotalCount == 0)
+            {
+                return new ProductSearchResultDto { Status = ProductLookupStatus.NotFound };
+            }
+
+            return new ProductSearchResultDto
+            {
+                Status = ProductLookupStatus.Found,
+                TotalCount = result.TotalCount,
+                Items = result.Items
+                    .Select(item => new ProductSearchItemDto
+                    {
+                        Barcode = item.Barcode,
+                        Name = item.Name,
+                        Brand = item.Brand,
+                        ImageUrl = item.ImageUrl
+                    })
+                    .ToList()
+            };
+        }
+        catch (ExternalCatalogRateLimitException)
+        {
+            return new ProductSearchResultDto { Status = ProductLookupStatus.RateLimited };
+        }
+        catch (ExternalCatalogUnavailableException)
+        {
+            return new ProductSearchResultDto { Status = ProductLookupStatus.ServiceUnavailable };
         }
     }
 }

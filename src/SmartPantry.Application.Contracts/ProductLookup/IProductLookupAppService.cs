@@ -6,4 +6,5 @@ namespace SmartPantry.ProductLookup;
 public interface IProductLookupAppService : IApplicationService
 {
     Task<ProductLookupResultDto> GetByBarcodeAsync(BarcodeLookupInputDto input);
+    Task<ProductSearchResultDto> GetByTextAsync(ProductSearchInputDto input);
 }
