@@ -95,3 +95,23 @@ Un ítem de otro usuario se responde con **404** (no se revela que existe).
 
 ### Ancho reducido
 En pantallas de menos de 768 px la tabla se muestra como una tarjeta por ítem, con cada dato rotulado (las etiquetas salen de la localización de ABP) y los botones de acción visibles, sin desplazamiento horizontal de la página. En pantallas más anchas se mantiene la tabla. Se comprobó a 375 px.
+
+## Preferencias del usuario (RF-03)
+
+Pantalla `/preferences` para configurar los alérgenos e ingredientes a vigilar y la opción de mostrar alertas en pantalla.
+
+**Decisiones**
+
+- **Un registro por usuario.** Cada persona tiene una única fila de preferencias, con índice único por `UserId`. El usuario siempre sale de la sesión (`CurrentUser.GetId()`) y nunca viaja en la petición, así que nadie puede leer ni modificar las preferencias de otra persona.
+- **Valores por defecto sin escribir en la base.** Si la persona nunca guardó preferencias, la lectura devuelve listas vacías y las alertas activadas, sin crear ninguna fila. La fila se crea al guardar por primera vez.
+- **Alertas activadas por defecto.** Así quien nunca entró a esta pantalla igualmente ve las advertencias de RF-12.
+- **Normalización en el dominio.** Se recortan espacios, se pasa a minúsculas y se eliminan vacíos y repetidos. Máximo 64 caracteres por elemento y 50 elementos por lista.
+- **Listas como JSON.** Alérgenos e ingredientes se guardan en una columna de texto con las listas serializadas, porque no se consultan por separado.
+- **Errores de validación con 400.** Los dos códigos de error de preferencias se mapean a HTTP 400, para distinguirlos de un problema de permisos.
+
+**Frontend**
+
+- **Sin `ListService`.** Hay un único registro por usuario y no una lista paginada, así que alcanza con una llamada simple al servicio generado.
+- **Con `skipHandleError`.** El componente maneja sus propios errores: reintento al cargar y mensaje del servidor al guardar. No se muestran códigos de estado como único mensaje.
+- **Estados de la pantalla.** Carga, error con reintento y formulario con datos. No tiene estado "vacío": sin preferencias se muestra el formulario con los valores por defecto.
+- **Alérgenos con lista fija.** Open Food Facts devuelve los alérgenos como etiquetas en inglés (por ejemplo `en:milk`), por eso se eligen de una lista y se guardan con esa etiqueta. Los ingredientes son texto libre.
