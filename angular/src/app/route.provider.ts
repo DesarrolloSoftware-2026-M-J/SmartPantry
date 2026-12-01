@@ -21,6 +21,14 @@ function configureRoutes() {
         iconClass: 'fas fa-box-open',
         order: 2,
         layout: eLayoutType.application,
-      },
+    },
+    {
+      path: '/preferences',
+      name: '::Menu:Preferences',
+      iconClass: 'fas fa-sliders-h',
+      order: 3,
+      layout: eLayoutType.application,
+    },
   ]);
+
 }
