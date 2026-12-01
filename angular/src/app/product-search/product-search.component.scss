@@ -1,0 +1,16 @@
+﻿:host {
+  display: block;
+  padding-bottom: 4rem; 
+}
+
+.product-img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+
+.product-img-empty {
+  background: var(--bs-secondary-bg, #e9ecef);
+}
