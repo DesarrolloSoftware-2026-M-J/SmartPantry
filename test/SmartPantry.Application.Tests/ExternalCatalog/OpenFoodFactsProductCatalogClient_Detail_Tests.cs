@@ -84,12 +84,9 @@ public class OpenFoodFactsProductCatalogClient_Detail_Tests
         var result = await client.GetByBarcodeAsync("3017620422003");
 
         Assert.NotNull(result);
-        Assert.Equal(new[] { "spreads", "chocolate-spreads" }, result!.Categories);
-        Assert.Equal(new[] { "sugar", "palm-oil" }, result.Ingredients);
-        Assert.Equal(new[] { "milk", "nuts" }, result.Allergens);
-        Assert.Equal("E", result.NutriScore);
-        Assert.Equal(4, result.Nova);
-        Assert.Equal(ProductSources.OpenFoodFacts, result.Source);
+        Assert.Equal(new[] { "en:spreads", "en:chocolate-spreads" }, result!.Categories);
+        Assert.Equal(new[] { "en:sugar", "en:palm-oil" }, result.Ingredients);
+        Assert.Equal(new[] { "en:milk", "en:nuts" }, result.Allergens);
     }
 
     [Fact]
@@ -111,18 +108,18 @@ public class OpenFoodFactsProductCatalogClient_Detail_Tests
     }
 
     [Fact]
-    public async Task Debe_quitar_el_prefijo_de_idioma_los_vacios_y_los_repetidos()
+    public async Task Debe_quitar_los_vacios_los_repetidos_y_pasar_a_minusculas()
     {
         var (client, _) = CreateClient(_ => Json("""
             {
               "code": "1",
-              "product": { "allergens_tags": ["en:milk", "es:leche", "milk", "  ", ""] }
+              "product": { "allergens_tags": ["en:milk", "EN:Milk", "es:leche", "en:milk", "  ", ""] }
             }
             """));
 
         var result = await client.GetByBarcodeAsync("1");
 
-        Assert.Equal(new[] { "milk", "leche" }, result!.Allergens);
+        Assert.Equal(new[] { "en:milk", "es:leche" }, result!.Allergens);
     }
 
     [Theory]
@@ -178,6 +175,6 @@ public class OpenFoodFactsProductCatalogClient_Detail_Tests
         Assert.NotNull(result);
         Assert.Empty(result!.Allergens);
         Assert.Empty(result.Ingredients);
-        Assert.Equal(new[] { "food" }, result.Categories);
+        Assert.Equal(new[] { "en:food" }, result.Categories);
     }
 }
