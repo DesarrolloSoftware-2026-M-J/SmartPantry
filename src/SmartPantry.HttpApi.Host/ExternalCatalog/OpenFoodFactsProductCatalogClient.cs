@@ -182,13 +182,11 @@ public class OpenFoodFactsProductCatalogClient : IExternalProductCatalogClient
 
         return string.Join(' ', cleaned.Split(' ', StringSplitOptions.RemoveEmptyEntries));
     }
-    
+
     private static List<string> CleanTags(IEnumerable<string>? tags) =>
         (tags ?? Enumerable.Empty<string>())
             .Where(tag => !string.IsNullOrWhiteSpace(tag))
-            .Select(tag => tag.Trim())
-            .Select(tag => tag.Contains(':') ? tag[(tag.IndexOf(':') + 1)..] : tag)
-            .Where(tag => tag.Length > 0)
+            .Select(tag => tag.Trim().ToLowerInvariant())
             .Distinct()
             .ToList();
 
