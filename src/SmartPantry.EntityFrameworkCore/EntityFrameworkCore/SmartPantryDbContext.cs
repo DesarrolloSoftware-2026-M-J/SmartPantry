@@ -1,4 +1,11 @@
+using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using SmartPantry.ExpirationWarnings;
+using SmartPantry.PantryItems;
+using SmartPantry.Products;
+using SmartPantry.UserPreferences;
 using Volo.Abp.AuditLogging.EntityFrameworkCore;
 using Volo.Abp.BackgroundJobs.EntityFrameworkCore;
 using Volo.Abp.BlobStoring.Database.EntityFrameworkCore;
@@ -9,12 +16,12 @@ using Volo.Abp.EntityFrameworkCore.Modeling;
 using Volo.Abp.FeatureManagement.EntityFrameworkCore;
 using Volo.Abp.Identity;
 using Volo.Abp.Identity.EntityFrameworkCore;
+using Volo.Abp.OpenIddict.EntityFrameworkCore;
 using Volo.Abp.PermissionManagement.EntityFrameworkCore;
 using Volo.Abp.SettingManagement.EntityFrameworkCore;
-using Volo.Abp.OpenIddict.EntityFrameworkCore;
-using SmartPantry.Products;
-using SmartPantry.PantryItems;
-using SmartPantry.ExpirationWarnings;
+using System;
+using System.Linq;
+using System.Text.Json;
 
 namespace SmartPantry.EntityFrameworkCore;
 
@@ -28,6 +35,7 @@ public class SmartPantryDbContext :
     public DbSet<Product> Products { get; set; }
     public DbSet<PantryItem> PantryItems { get; set; }
     public DbSet<ExpirationWarning> ExpirationWarnings { get; set; }
+    public DbSet<UserPreference> UserPreferences { get; set; }
 
 
     #region Entities from the modules
@@ -122,6 +130,37 @@ public class SmartPantryDbContext :
             b.HasIndex(x => new { x.PantryItemId, x.Type })
                 .IsUnique()
                 .HasDatabaseName($"UX_{SmartPantryConsts.DbTablePrefix}ExpirationWarnings_PantryItemId_Type");
+        });
+
+        builder.Entity<UserPreference>(b =>
+        {
+            b.ToTable(SmartPantryConsts.DbTablePrefix + "UserPreferences", SmartPantryConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.UserId).IsRequired();
+            b.Property(x => x.ShowAlerts).IsRequired();
+
+            // Las listas se guardan como JSON en una sola columna.
+            var listConverter = new ValueConverter<IReadOnlyList<string>, string>(
+                list => JsonSerializer.Serialize(list, (JsonSerializerOptions?)null),
+                json => JsonSerializer.Deserialize<List<string>>(json, (JsonSerializerOptions?)null) ?? new List<string>());
+
+            var listComparer = new ValueComparer<IReadOnlyList<string>>(
+                (left, right) => left!.SequenceEqual(right!),
+                list => list.Aggregate(0, (hash, item) => HashCode.Combine(hash, item.GetHashCode())),
+                list => list.ToList());
+
+            b.Property(x => x.Allergens)
+                .HasConversion(listConverter, listComparer)
+                .IsRequired();
+
+            b.Property(x => x.Ingredients)
+                .HasConversion(listConverter, listComparer)
+                .IsRequired();
+
+            // Una sola fila de preferencias por usuario.
+            b.HasIndex(x => x.UserId)
+                .IsUnique()
+                .HasDatabaseName($"UX_{SmartPantryConsts.DbTablePrefix}UserPreferences_UserId");
         });
     }
 }
