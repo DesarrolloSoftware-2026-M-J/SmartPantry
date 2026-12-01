@@ -110,6 +110,7 @@
             </div>
             <div class="text-muted small">
               {{ '::ProductSearch:Barcode' | abpLocalization }}: {{ item.barcode }}
+              <a class="ms-2" [routerLink]="['/products', item.barcode]">{{ '::ProductDetail:ViewDetail' | abpLocalization }}</a>
             </div>
           </div>
         </div>
@@ -153,6 +154,7 @@
           </div>
           <div class="text-muted small">
             {{ '::ProductSearch:Barcode' | abpLocalization }}: {{ result.barcode }}
+            <a class="ms-2" [routerLink]="['/products', result.barcode]">{{ '::ProductDetail:ViewDetail' | abpLocalization }}</a>
           </div>
         </div>
       </div>

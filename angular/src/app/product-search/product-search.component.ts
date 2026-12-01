@@ -1,6 +1,7 @@
 ﻿import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LocalizationPipe } from '@abp/ng.core';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import {
   ProductLookupResultDto,
@@ -14,7 +15,7 @@ type SearchMode = 'text' | 'barcode';
 @Component({
   selector: 'app-product-search',
   standalone: true,
-  imports: [LocalizationPipe, ReactiveFormsModule],
+  imports: [LocalizationPipe, ReactiveFormsModule, RouterLink],
   templateUrl: './product-search.component.html',
   styleUrl: './product-search.component.scss',
 })

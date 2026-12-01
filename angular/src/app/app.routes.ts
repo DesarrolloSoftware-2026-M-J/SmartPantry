@@ -35,4 +35,10 @@ export const APP_ROUTES: Routes = [
     loadComponent: () =>
       import('./product-search/product-search.component').then(c => c.ProductSearchComponent),
   },
+  {
+    path: 'products/:barcode',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./product-detail/product-detail.component').then(c => c.ProductDetailComponent),
+  },
 ];
