@@ -37,7 +37,13 @@ public class ProductLookupAppService : SmartPantryAppService, IProductLookupAppS
                 Barcode = external.Barcode,
                 Name = external.Name,
                 Brand = external.Brand,
-                ImageUrl = external.ImageUrl
+                ImageUrl = external.ImageUrl,
+                Categories = external.Categories,
+                Ingredients = external.Ingredients,
+                Allergens = external.Allergens,
+                NutriScore = external.NutriScore,
+                Nova = external.Nova,
+                Source = external.Source
             };
         }
         catch (ExternalCatalogRateLimitException)

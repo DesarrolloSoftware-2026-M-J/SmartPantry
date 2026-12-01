@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Serialization;
+﻿using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace SmartPantry.ExternalCatalog;
 
@@ -24,4 +25,24 @@ internal class OffProduct
 
     [JsonPropertyName("image_front_url")]
     public string? ImageFrontUrl { get; set; }
+
+    [JsonPropertyName("categories_tags")]
+    [JsonConverter(typeof(OffTagListConverter))]
+    public List<string>? CategoriesTags { get; set; }
+
+    [JsonPropertyName("ingredients_tags")]
+    [JsonConverter(typeof(OffTagListConverter))]
+    public List<string>? IngredientsTags { get; set; }
+
+    [JsonPropertyName("allergens_tags")]
+    [JsonConverter(typeof(OffTagListConverter))]
+    public List<string>? AllergensTags { get; set; }
+
+    [JsonPropertyName("nutriscore_grade")]
+    [JsonConverter(typeof(OffFlexibleTextConverter))]
+    public string? NutriscoreGrade { get; set; }
+
+    [JsonPropertyName("nova_group")]
+    [JsonConverter(typeof(OffFlexibleIntConverter))]
+    public int? NovaGroup { get; set; }
 }
