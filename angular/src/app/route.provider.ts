@@ -15,19 +15,26 @@ function configureRoutes() {
         order: 1,
         layout: eLayoutType.application,
       },
-      {
-        path: '/pantry',
-        name: '::Menu:Pantry',
-        iconClass: 'fas fa-box-open',
-        order: 2,
-        layout: eLayoutType.application,
-      },
-      {
-        path: '/products/search',
-        name: '::Menu:ProductSearch',
-        iconClass: 'fas fa-search',
-        order: 3,
-        layout: eLayoutType.application,
-      },
+     {
+      path: '/pantry',
+      name: '::Menu:Pantry',
+      iconClass: 'fas fa-box-open',
+      order: 2,
+      layout: eLayoutType.application,
+    },
+    {
+      path: '/products/search',
+      name: '::Menu:ProductSearch',
+      iconClass: 'fas fa-search',
+      order: 3,
+      layout: eLayoutType.application,
+    },
+    {
+      path: '/preferences',
+      name: '::Menu:Preferences',
+      iconClass: 'fas fa-sliders-h',
+      order: 4,
+      layout: eLayoutType.application,
+    },
   ]);
 }

@@ -1,0 +1,100 @@
+<div class="container pb-5">
+  <h2 class="mb-3">{{ '::Preferences:Title' | abpLocalization }}</h2>
+
+  @if (loading()) {
+  <div class="text-center my-5" role="status">
+    <div class="spinner-border" aria-hidden="true"></div>
+    <p class="mt-2">{{ '::Preferences:Loading' | abpLocalization }}</p>
+  </div>
+  } @else if (error()) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+    <span>{{ '::Preferences:LoadError' | abpLocalization }}</span>
+    <button type="button" class="btn btn-outline-danger btn-sm" (click)="load()">
+      {{ '::Preferences:Retry' | abpLocalization }}
+    </button>
+  </div>
+  } @else {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="form-check form-switch mb-4">
+      <input id="showAlerts"
+             type="checkbox"
+             role="switch"
+             class="form-check-input"
+             formControlName="showAlerts" />
+      <label class="form-check-label" for="showAlerts">
+        {{ '::Preferences:ShowAlerts' | abpLocalization }}
+      </label>
+      <div class="form-text">{{ '::Preferences:ShowAlertsHelp' | abpLocalization }}</div>
+    </div>
+
+    <fieldset class="mb-4">
+      <legend class="h5">{{ '::Preferences:Allergens' | abpLocalization }}</legend>
+      <div class="form-text mb-2">{{ '::Preferences:AllergensHelp' | abpLocalization }}</div>
+      <div class="row">
+        @for (option of allergenOptions; track option.value) {
+        <div class="col-12 col-sm-6 col-md-4">
+          <div class="form-check">
+            <input #box
+                   type="checkbox"
+                   class="form-check-input"
+                   [id]="'allergen-' + option.value"
+                   [checked]="isAllergenSelected(option.value)"
+                   (change)="toggleAllergen(option.value, box.checked)" />
+            <label class="form-check-label" [for]="'allergen-' + option.value">
+              {{ option.labelKey | abpLocalization }}
+            </label>
+          </div>
+        </div>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-4">
+      <legend class="h5">{{ '::Preferences:Ingredients' | abpLocalization }}</legend>
+      <div class="form-text mb-2">{{ '::Preferences:IngredientsHelp' | abpLocalization }}</div>
+
+      <div class="input-group mb-2">
+        <input id="newIngredient"
+               type="text"
+               class="form-control"
+               [formControl]="newIngredient"
+               [attr.maxlength]="maxItemLength"
+               [attr.placeholder]="'::Preferences:IngredientPlaceholder' | abpLocalization"
+               [attr.aria-label]="'::Preferences:IngredientPlaceholder' | abpLocalization"
+               (keydown.enter)="$event.preventDefault(); addIngredient()" />
+        <button type="button" class="btn btn-outline-primary" (click)="addIngredient()">
+          {{ '::Preferences:Add' | abpLocalization }}
+        </button>
+      </div>
+
+      @if (ingredientsFull()) {
+      <div class="text-danger small mb-2">
+        {{ '::Preferences:TooManyIngredients' | abpLocalization }}
+      </div>
+      }
+
+      @if (form.controls.ingredients.value.length === 0) {
+      <div class="text-muted small">{{ '::Preferences:NoIngredients' | abpLocalization }}</div>
+      } @else {
+      <div class="d-flex flex-wrap gap-2">
+        @for (ingredient of form.controls.ingredients.value; track ingredient) {
+        <span class="badge text-bg-secondary d-inline-flex align-items-center gap-2">
+          {{ ingredient }}
+          <button type="button"
+                  class="btn btn-sm p-0 border-0 text-white lh-1"
+                  [attr.aria-label]="'::Preferences:Remove' | abpLocalization"
+                  (click)="removeIngredient(ingredient)">
+            &times;
+          </button>
+        </span>
+        }
+      </div>
+      }
+    </fieldset>
+
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ '::Preferences:Save' | abpLocalization }}
+    </button>
+  </form>
+  }
+</div>

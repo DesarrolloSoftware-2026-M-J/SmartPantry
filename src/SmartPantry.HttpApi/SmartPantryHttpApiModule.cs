@@ -7,6 +7,8 @@ using Volo.Abp.Identity;
 using Volo.Abp.Modularity;
 using Volo.Abp.PermissionManagement.HttpApi;
 using Volo.Abp.Localization;
+using System.Net;
+using Volo.Abp.AspNetCore.ExceptionHandling;
 
 namespace SmartPantry;
 
@@ -23,6 +25,11 @@ public class SmartPantryHttpApiModule : AbpModule
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
         ConfigureLocalization();
+        Configure<AbpExceptionHttpStatusCodeOptions>(options =>
+        {
+            options.Map(SmartPantryDomainErrorCodes.UserPreferenceItemTooLong, HttpStatusCode.BadRequest);
+            options.Map(SmartPantryDomainErrorCodes.UserPreferenceTooManyItems, HttpStatusCode.BadRequest);
+        });
     }
 
     private void ConfigureLocalization()
