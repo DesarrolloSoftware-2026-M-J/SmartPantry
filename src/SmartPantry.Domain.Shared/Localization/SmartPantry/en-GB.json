@@ -4,6 +4,8 @@
     "AppName": "SmartPantry",
     "Menu:Home": "Home",
     "LongWelcomeMessage": "Welcome to the application. This is a startup project based on the ABP framework. For more information visit",
-    "Welcome": "Welcome"
+    "Welcome": "Welcome",
+    "SmartPantry:UserPreferenceItemTooLong": "Each item can have at most {Max} characters.",
+    "SmartPantry:UserPreferenceTooManyItems": "Each list can have at most {Max} elements."
   }
 }
