@@ -2251,7 +2251,7 @@
               "allowAnonymous": false,
               "authorizeDatas": [
                 {
-                  "policy": null,
+                  "policy": "SmartPantry.ManageProducts",
                   "roles": null
                 }
               ],
@@ -2337,7 +2337,7 @@
               "allowAnonymous": false,
               "authorizeDatas": [
                 {
-                  "policy": null,
+                  "policy": "SmartPantry.ManageProducts",
                   "roles": null
                 }
               ],
@@ -2393,7 +2393,7 @@
               "allowAnonymous": false,
               "authorizeDatas": [
                 {
-                  "policy": null,
+                  "policy": "SmartPantry.ManageProducts",
                   "roles": null
                 }
               ],
@@ -2453,7 +2453,7 @@
               "allowAnonymous": false,
               "authorizeDatas": [
                 {
-                  "policy": null,
+                  "policy": "SmartPantry.ManageProducts",
                   "roles": null
                 }
               ],
@@ -2543,11 +2543,116 @@
               "allowAnonymous": false,
               "authorizeDatas": [
                 {
-                  "policy": null,
+                  "policy": "SmartPantry.ManageProducts",
                   "roles": null
                 }
               ],
               "implementFrom": "Volo.Abp.Application.Services.IReadOnlyAppService<SmartPantry.Products.ProductDto,SmartPantry.Products.ProductDto,System.Guid,Volo.Abp.Application.Dtos.PagedAndSortedResultRequestDto>",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
+            }
+          }
+        },
+        "SmartPantry.ProductSave.ProductSaveAppService": {
+          "controllerName": "ProductSave",
+          "controllerGroupName": "ProductSave",
+          "isRemoteService": true,
+          "isIntegrationService": false,
+          "apiVersion": null,
+          "type": "SmartPantry.ProductSave.ProductSaveAppService",
+          "summary": null,
+          "remarks": null,
+          "description": null,
+          "displayName": null,
+          "interfaces": [
+            {
+              "type": "SmartPantry.ProductSave.IProductSaveAppService",
+              "name": "IProductSaveAppService",
+              "methods": [
+                {
+                  "name": "SaveAndAddToPantryAsync",
+                  "parametersOnMethod": [
+                    {
+                      "name": "input",
+                      "typeAsString": "SmartPantry.ProductSave.SaveAndAddProductInputDto, SmartPantry.Application.Contracts",
+                      "type": "SmartPantry.ProductSave.SaveAndAddProductInputDto",
+                      "typeSimple": "SmartPantry.ProductSave.SaveAndAddProductInputDto",
+                      "isOptional": false,
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
+                    }
+                  ],
+                  "returnValue": {
+                    "type": "SmartPantry.PantryItems.PantryItemDto",
+                    "typeSimple": "SmartPantry.PantryItems.PantryItemDto",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
+                  }
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "SaveAndAddToPantryAsyncByInput": {
+              "uniqueName": "SaveAndAddToPantryAsyncByInput",
+              "name": "SaveAndAddToPantryAsync",
+              "httpMethod": "POST",
+              "url": "api/app/product-save/save-and-add-to-pantry",
+              "supportedVersions": [],
+              "parametersOnMethod": [
+                {
+                  "name": "input",
+                  "typeAsString": "SmartPantry.ProductSave.SaveAndAddProductInputDto, SmartPantry.Application.Contracts",
+                  "type": "SmartPantry.ProductSave.SaveAndAddProductInputDto",
+                  "typeSimple": "SmartPantry.ProductSave.SaveAndAddProductInputDto",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                }
+              ],
+              "parameters": [
+                {
+                  "nameOnMethod": "input",
+                  "name": "input",
+                  "jsonName": null,
+                  "type": "SmartPantry.ProductSave.SaveAndAddProductInputDto",
+                  "typeSimple": "SmartPantry.ProductSave.SaveAndAddProductInputDto",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "Body",
+                  "descriptorName": "",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                }
+              ],
+              "returnValue": {
+                "type": "SmartPantry.PantryItems.PantryItemDto",
+                "typeSimple": "SmartPantry.PantryItems.PantryItemDto",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
+              },
+              "allowAnonymous": false,
+              "authorizeDatas": [
+                {
+                  "policy": null,
+                  "roles": null
+                }
+              ],
+              "implementFrom": "SmartPantry.ProductSave.IProductSaveAppService",
               "summary": null,
               "remarks": null,
               "description": null,
@@ -7590,13 +7695,13 @@
           "jsonName": null,
           "type": "System.String",
           "typeSimple": "string",
-          "isRequired": true,
+          "isRequired": false,
           "minLength": 0,
           "maxLength": 128,
           "minimum": null,
           "maximum": null,
           "regex": null,
-          "isNullable": false,
+          "isNullable": true,
           "summary": null,
           "description": null,
           "displayName": null
@@ -7657,7 +7762,7 @@
           "minimum": null,
           "maximum": null,
           "regex": null,
-          "isNullable": false,
+          "isNullable": true,
           "summary": null,
           "description": null,
           "displayName": null
@@ -7712,13 +7817,13 @@
           "jsonName": null,
           "type": "System.String",
           "typeSimple": "string",
-          "isRequired": true,
+          "isRequired": false,
           "minLength": 0,
           "maxLength": 128,
           "minimum": null,
           "maximum": null,
           "regex": null,
-          "isNullable": false,
+          "isNullable": true,
           "summary": null,
           "description": null,
           "displayName": null
@@ -7735,6 +7840,83 @@
           "maximum": null,
           "regex": null,
           "isNullable": false,
+          "summary": null,
+          "description": null,
+          "displayName": null
+        }
+      ],
+      "summary": null,
+      "remarks": null,
+      "description": null,
+      "displayName": null
+    },
+    "SmartPantry.ProductSave.SaveAndAddProductInputDto": {
+      "baseType": null,
+      "isEnum": false,
+      "enumNames": null,
+      "enumValues": null,
+      "genericArguments": null,
+      "properties": [
+        {
+          "name": "Barcode",
+          "jsonName": null,
+          "type": "System.String",
+          "typeSimple": "string",
+          "isRequired": true,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": "^\\d{8,14}$",
+          "isNullable": false,
+          "summary": null,
+          "description": null,
+          "displayName": null
+        },
+        {
+          "name": "Quantity",
+          "jsonName": null,
+          "type": "System.Decimal?",
+          "typeSimple": "number?",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": "0.001",
+          "maximum": "1000000",
+          "regex": null,
+          "isNullable": true,
+          "summary": null,
+          "description": null,
+          "displayName": null
+        },
+        {
+          "name": "Unit",
+          "jsonName": null,
+          "type": "System.String",
+          "typeSimple": "string",
+          "isRequired": false,
+          "minLength": 0,
+          "maxLength": 32,
+          "minimum": null,
+          "maximum": null,
+          "regex": null,
+          "isNullable": true,
+          "summary": null,
+          "description": null,
+          "displayName": null
+        },
+        {
+          "name": "ExpirationDate",
+          "jsonName": null,
+          "type": "System.DateOnly?",
+          "typeSimple": "string?",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": null,
+          "isNullable": true,
           "summary": null,
           "description": null,
           "displayName": null
