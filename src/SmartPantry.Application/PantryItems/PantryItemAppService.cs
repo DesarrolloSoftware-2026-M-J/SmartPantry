@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using SmartPantry.ExpirationWarnings;
 using SmartPantry.Products;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Users;
+using SmartPantry.ExpirationWarnings;
 
 namespace SmartPantry.PantryItems;
 
@@ -50,7 +52,8 @@ public class PantryItemAppService : SmartPantryAppService, IPantryItemAppService
 
         var resultList = await AsyncExecuter.ToListAsync(query);
 
-        var dtos = resultList.Select(x => MapToDto(x.item, x.product)).ToList();
+        var today = ExpirationRules.TodayUtc();
+        var dtos = resultList.Select(x => MapToDto(x.item, x.product, today)).ToList();
 
         return new PagedResultDto<PantryItemDto>(totalCount, dtos);
     }
@@ -60,7 +63,7 @@ public class PantryItemAppService : SmartPantryAppService, IPantryItemAppService
         var item = await GetOwnedItemAsync(id);
         var product = await _productRepository.GetAsync(item.ProductId);
 
-        return MapToDto(item, product);
+        return MapToDto(item, product, ExpirationRules.TodayUtc());
     }
 
     public async Task<PantryItemDto> CreateAsync(CreatePantryItemDto input)
@@ -80,7 +83,7 @@ public class PantryItemAppService : SmartPantryAppService, IPantryItemAppService
 
         await _pantryItemRepository.InsertAsync(pantryItem);
 
-        return MapToDto(pantryItem, product);
+        return MapToDto(pantryItem, product, ExpirationRules.TodayUtc());
     }
 
     public async Task<PantryItemDto> UpdateAsync(Guid id, UpdatePantryItemDto input)
@@ -91,7 +94,7 @@ public class PantryItemAppService : SmartPantryAppService, IPantryItemAppService
         await _pantryItemRepository.UpdateAsync(item);
 
         var product = await _productRepository.GetAsync(item.ProductId);
-        return MapToDto(item, product);
+        return MapToDto(item, product, ExpirationRules.TodayUtc());
     }
 
     public async Task<PantryItemDto> MarkAsConsumedAsync(Guid id)
@@ -102,7 +105,7 @@ public class PantryItemAppService : SmartPantryAppService, IPantryItemAppService
         await _pantryItemRepository.UpdateAsync(item);
 
         var product = await _productRepository.GetAsync(item.ProductId);
-        return MapToDto(item, product);
+        return MapToDto(item, product, ExpirationRules.TodayUtc());
     }
 
     public async Task DeleteAsync(Guid id)
@@ -125,7 +128,7 @@ public class PantryItemAppService : SmartPantryAppService, IPantryItemAppService
         return item;
     }
 
-    private static PantryItemDto MapToDto(PantryItem item, Product product)
+    private static PantryItemDto MapToDto(PantryItem item, Product product, DateOnly today)
     {
         return new PantryItemDto
         {
@@ -137,7 +140,9 @@ public class PantryItemAppService : SmartPantryAppService, IPantryItemAppService
             Status = item.Status,
             ExpirationDate = item.ExpirationDate,
             Quantity = item.Quantity,
-            Unit = item.Unit
+            Unit = item.Unit,
+            DaysUntilExpiration = ExpirationRules.DaysUntilExpiration(item.ExpirationDate, today),
+            IsExpiringSoon = ExpirationRules.IsExpiringSoon(item.Status, item.ExpirationDate, today)
         };
     }
 }
