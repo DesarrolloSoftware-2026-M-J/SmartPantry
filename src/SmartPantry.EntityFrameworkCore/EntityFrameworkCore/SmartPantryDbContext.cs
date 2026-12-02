@@ -94,11 +94,26 @@ public class SmartPantryDbContext :
                 .IsRequired()
                 .HasMaxLength(ProductConsts.MaxNameLength);
             b.Property(x => x.Brand)
-                .IsRequired()
                 .HasMaxLength(ProductConsts.MaxBrandLength);
             b.Property(x => x.Barcode)
                 .IsRequired()
                 .HasMaxLength(ProductConsts.MaxBarcodeLength);
+
+            var listConverter = new ValueConverter<IReadOnlyList<string>, string>(
+                list => JsonSerializer.Serialize(list, (JsonSerializerOptions?)null),
+                json => JsonSerializer.Deserialize<List<string>>(json, (JsonSerializerOptions?)null) ?? new List<string>());
+
+            var listComparer = new ValueComparer<IReadOnlyList<string>>(
+                (left, right) => left!.SequenceEqual(right!),
+                list => list.Aggregate(0, (hash, item) => HashCode.Combine(hash, item.GetHashCode())),
+                list => list.ToList());
+
+            b.Property(x => x.Ingredients).HasConversion(listConverter!, listComparer!);
+            b.Property(x => x.Allergens).HasConversion(listConverter!, listComparer!);
+
+            b.HasIndex(x => x.Barcode)
+                .IsUnique()
+                .HasDatabaseName($"UX_{SmartPantryConsts.DbTablePrefix}Products_Barcode");
         });
 
         builder.Entity<PantryItem>(b =>
