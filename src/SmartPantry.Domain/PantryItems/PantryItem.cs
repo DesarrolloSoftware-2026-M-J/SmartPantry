@@ -12,7 +12,7 @@ public class PantryItem : AggregateRoot<Guid>
     public DateOnly? ExpirationDate { get; private set; }
     public decimal? Quantity { get; private set; }
     public string? Unit { get; private set; }
-
+    public string? Note { get; private set; }
     private PantryItem()
     {
     }

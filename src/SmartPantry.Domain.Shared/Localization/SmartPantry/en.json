@@ -135,6 +135,7 @@
     "ProductSave:Error": "We could not save the product. Please try again.",
     "ProductSave:QuantityInvalid": "Quantity must be greater than zero.",
     "ProductSave:UnitTooLong": "The unit can have at most 32 characters.",
-    "ProductSave:GoToPantry": "View my pantry"
+    "ProductSave:GoToPantry": "View my pantry",
+    "SmartPantry:PantryItemNoteTooLong": "The note cannot exceed {Max} characters."
   }
 }
