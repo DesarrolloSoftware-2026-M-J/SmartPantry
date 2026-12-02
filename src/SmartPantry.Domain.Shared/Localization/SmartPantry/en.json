@@ -6,6 +6,11 @@
     "LongWelcomeMessage": "Welcome to the application. This is a startup project based on the ABP framework. For more information visit",
     "Welcome": "Welcome",
     "SmartPantry:QuantityMustBeGreaterThanZero": "Quantity must be greater than zero.",
+    "SmartPantry:ProductNameRequired": "The catalog does not provide a name for this product, so it cannot be saved.",
+    "SmartPantry:ProductNotFoundInCatalog": "We could not find that product in the catalog.",
+    "SmartPantry:ExternalCatalogRateLimited": "Too many requests to the catalog. Wait a moment and try again.",
+    "SmartPantry:ExternalCatalogUnavailable": "The product catalog is not available right now.",
+    "Permission:ManageProducts": "Manage global products",
     "Menu:Pantry": "My pantry",
     "Pantry:Title": "My pantry",
     "Pantry:Loading": "Loading your pantry...",
@@ -115,6 +120,17 @@
     "ProductDetail:NotAvailable": "Not provided",
     "ProductDetail:NoImage": "No image",
     "ProductDetail:Source": "Data source",
-    "ProductDetail:SourceOpenFoodFacts": "Open Food Facts"
+    "ProductDetail:SourceOpenFoodFacts": "Open Food Facts",
+    "ProductSave:Title": "Save to my pantry",
+    "ProductSave:Submit": "Save and add to my pantry",
+    "ProductSave:Quantity": "Quantity (optional)",
+    "ProductSave:Unit": "Unit (optional)",
+    "ProductSave:ExpirationDate": "Expiration date (optional)",
+    "ProductSave:Cancel": "Cancel",
+    "ProductSave:Saved": "Product saved and added to your pantry.",
+    "ProductSave:Error": "We could not save the product. Please try again.",
+    "ProductSave:QuantityInvalid": "Quantity must be greater than zero.",
+    "ProductSave:UnitTooLong": "The unit can have at most 32 characters.",
+    "ProductSave:GoToPantry": "View my pantry"
   }
 }

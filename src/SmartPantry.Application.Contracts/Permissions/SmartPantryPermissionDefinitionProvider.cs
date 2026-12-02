@@ -1,7 +1,6 @@
 using SmartPantry.Localization;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Localization;
-using Volo.Abp.MultiTenancy;
 
 namespace SmartPantry.Permissions;
 
@@ -11,8 +10,7 @@ public class SmartPantryPermissionDefinitionProvider : PermissionDefinitionProvi
     {
         var myGroup = context.AddGroup(SmartPantryPermissions.GroupName);
 
-        //Define your own permissions here. Example:
-        //myGroup.AddPermission(SmartPantryPermissions.MyPermission1, L("Permission:MyPermission1"));
+        myGroup.AddPermission(SmartPantryPermissions.ManageProducts, L("Permission:ManageProducts"));
     }
 
     private static LocalizableString L(string name)
