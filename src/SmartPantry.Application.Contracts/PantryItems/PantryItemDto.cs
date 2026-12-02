@@ -24,4 +24,9 @@ public class PantryItemDto : EntityDto<Guid>
     /// Verdadero si el ítem está activo y vence dentro del umbral (incluye vencidos).
     /// </summary>
     public bool IsExpiringSoon { get; set; }
+
+    /// <summary>
+    /// Nota privada del dueño sobre este ítem. Null si no tiene.
+    /// </summary>
+    public string? Note { get; set; }
 }

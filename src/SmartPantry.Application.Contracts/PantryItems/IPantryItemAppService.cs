@@ -12,5 +12,6 @@ public interface IPantryItemAppService : IApplicationService
     Task<PantryItemDto> CreateAsync(CreatePantryItemDto input);
     Task<PantryItemDto> UpdateAsync(Guid id, UpdatePantryItemDto input);
     Task<PantryItemDto> MarkAsConsumedAsync(Guid id);
+    Task<PantryItemDto> UpdateNoteAsync(Guid id, SetPantryItemNoteDto input);
     Task DeleteAsync(Guid id);
 }
