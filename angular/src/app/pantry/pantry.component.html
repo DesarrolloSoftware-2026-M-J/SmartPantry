@@ -110,9 +110,14 @@
               <td [attr.data-label]="'::Pantry:Expiration' | abpLocalization">
                 <span>
                   @if (item.expirationDate) {
-                    {{ item.expirationDate | date: 'shortDate' }}
+                  {{ item.expirationDate | date: 'shortDate' }}
                   } @else {
-                    {{ '::Pantry:NotAvailable' | abpLocalization }}
+                  {{ '::Pantry:NotAvailable' | abpLocalization }}
+                  }
+                  @if (expirationBadge(item); as badge) {
+                  <span class="badge expiry-badge ms-2" [class]="badge.css">
+                    {{ badge.key | abpLocalization: '' + badge.days }}
+                  </span>
                   }
                 </span>
               </td>

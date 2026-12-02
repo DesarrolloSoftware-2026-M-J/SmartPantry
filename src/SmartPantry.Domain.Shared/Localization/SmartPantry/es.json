@@ -150,6 +150,10 @@
     "ProductDetail:NotAvailable": "No informado",
     "ProductDetail:NoImage": "Sin imagen",
     "ProductDetail:Source": "Fuente de los datos",
-    "ProductDetail:SourceOpenFoodFacts": "Open Food Facts"
+    "ProductDetail:SourceOpenFoodFacts": "Open Food Facts",
+    "Pantry:Expired": "Vencido",
+    "Pantry:ExpiresToday": "Vence hoy",
+    "Pantry:ExpiresTomorrow": "Vence mañana",
+    "Pantry:ExpiresInDays": "Vence en {0} días"
   }
 }

@@ -115,6 +115,10 @@
     "ProductDetail:NotAvailable": "Not provided",
     "ProductDetail:NoImage": "No image",
     "ProductDetail:Source": "Data source",
-    "ProductDetail:SourceOpenFoodFacts": "Open Food Facts"
+    "ProductDetail:SourceOpenFoodFacts": "Open Food Facts",
+    "Pantry:Expired": "Expired",
+    "Pantry:ExpiresToday": "Expires today",
+    "Pantry:ExpiresTomorrow": "Expires tomorrow",
+    "Pantry:ExpiresInDays": "Expires in {0} days"
   }
 }
