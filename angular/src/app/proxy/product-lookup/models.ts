@@ -11,6 +11,12 @@ export interface ProductLookupResultDto {
   name?: string | null;
   brand?: string | null;
   imageUrl?: string | null;
+  categories?: string[];
+  ingredients?: string[];
+  allergens?: string[];
+  nutriScore?: string | null;
+  nova?: number | null;
+  source?: string | null;
 }
 
 export interface ProductSearchInputDto extends PagedResultRequestDto {

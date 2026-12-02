@@ -1,0 +1,130 @@
+﻿<div class="container">
+  <a class="btn btn-link ps-0 mb-2" routerLink="/products/search">
+    ← {{ '::ProductDetail:Back' | abpLocalization }}
+  </a>
+  <h2 class="mb-3">{{ '::ProductDetail:Title' | abpLocalization }}</h2>
+
+  @if (loading()) {
+    <div class="text-center my-5" role="status">
+      <div class="spinner-border" aria-hidden="true"></div>
+      <p class="mt-2">{{ '::ProductDetail:Loading' | abpLocalization }}</p>
+    </div>
+  } @else if (status() === Status.ServiceUnavailable) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+      <span>{{ '::ProductDetail:Unavailable' | abpLocalization }}</span>
+      <button type="button" class="btn btn-outline-danger btn-sm" (click)="load()">
+        {{ '::ProductDetail:Retry' | abpLocalization }}
+      </button>
+    </div>
+  } @else if (status() === Status.RateLimited) {
+    <div class="alert alert-warning d-flex justify-content-between align-items-center" role="alert">
+      <span>{{ '::ProductDetail:RateLimited' | abpLocalization }}</span>
+      <button type="button" class="btn btn-outline-warning btn-sm" (click)="load()">
+        {{ '::ProductDetail:Retry' | abpLocalization }}
+      </button>
+    </div>
+  } @else if (status() === Status.NotFound) {
+    <div class="alert alert-info" role="status">
+      {{ '::ProductDetail:NotFound' | abpLocalization }}
+    </div>
+  } @else if (status() === Status.Found && product(); as p) {
+    @let categories = p.categories ?? [];
+    @let ingredients = p.ingredients ?? [];
+    @let allergens = p.allergens ?? [];
+
+    <div class="card">
+      <div class="card-body">
+        <div class="row g-4">
+          <div class="col-md-4 text-center">
+            @if (p.imageUrl) {
+              <img class="detail-img mx-auto" [src]="p.imageUrl" [alt]="p.name ?? ''" />
+            } @else {
+              <div class="detail-img detail-img-empty mx-auto d-flex align-items-center justify-content-center text-muted">
+                {{ '::ProductDetail:NoImage' | abpLocalization }}
+              </div>
+            }
+          </div>
+
+          <div class="col-md-8">
+            <h3 class="h4 mb-3">
+              {{ p.name || ('::ProductDetail:NotAvailable' | abpLocalization) }}
+            </h3>
+
+            <dl class="row mb-0">
+              <dt class="col-sm-4">{{ '::ProductDetail:Brand' | abpLocalization }}</dt>
+              <dd class="col-sm-8">{{ p.brand || ('::ProductDetail:NotAvailable' | abpLocalization) }}</dd>
+
+              <dt class="col-sm-4">{{ '::ProductDetail:Barcode' | abpLocalization }}</dt>
+              <dd class="col-sm-8">{{ p.barcode }}</dd>
+
+              <dt class="col-sm-4">{{ '::ProductDetail:Categories' | abpLocalization }}</dt>
+              <dd class="col-sm-8">
+                @if (categories.length > 0) {
+                  @for (tag of categories; track tag) {
+                    <span class="badge bg-secondary me-1">{{ humanize(tag) }}</span>
+                  }
+                } @else {
+                  {{ '::ProductDetail:NotAvailable' | abpLocalization }}
+                }
+              </dd>
+
+              <dt class="col-sm-4">{{ '::ProductDetail:Ingredients' | abpLocalization }}</dt>
+              <dd class="col-sm-8">
+                @if (ingredients.length > 0) {
+                  @for (tag of ingredients; track tag) {
+                    <span class="badge bg-light text-dark border me-1">{{ humanize(tag) }}</span>
+                  }
+                } @else {
+                  {{ '::ProductDetail:NotAvailable' | abpLocalization }}
+                }
+              </dd>
+
+              <dt class="col-sm-4">{{ '::ProductDetail:Allergens' | abpLocalization }}</dt>
+              <dd class="col-sm-8">
+                @if (allergens.length > 0) {
+                  @for (tag of allergens; track tag) {
+                    <span class="badge bg-warning text-dark me-1">
+                      @if (allergenLabelKey(tag); as key) {
+                        {{ key | abpLocalization }}
+                      } @else {
+                        {{ humanize(tag) }}
+                      }
+                    </span>
+                  }
+                } @else {
+                  {{ '::ProductDetail:NotAvailable' | abpLocalization }}
+                }
+              </dd>
+
+              <dt class="col-sm-4">{{ '::ProductDetail:NutriScore' | abpLocalization }}</dt>
+              <dd class="col-sm-8">
+                @if (p.nutriScore) {
+                  <span class="badge bg-primary">{{ p.nutriScore }}</span>
+                } @else {
+                  {{ '::ProductDetail:NotAvailable' | abpLocalization }}
+                }
+              </dd>
+
+              <dt class="col-sm-4">{{ '::ProductDetail:Nova' | abpLocalization }}</dt>
+              <dd class="col-sm-8">
+                @if (p.nova) {
+                  <span class="badge bg-primary">{{ p.nova }}</span>
+                } @else {
+                  {{ '::ProductDetail:NotAvailable' | abpLocalization }}
+                }
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer text-muted small">
+        {{ '::ProductDetail:Source' | abpLocalization }}:
+        @if (p.source === 'OpenFoodFacts') {
+          {{ '::ProductDetail:SourceOpenFoodFacts' | abpLocalization }}
+        } @else {
+          {{ p.source || ('::ProductDetail:NotAvailable' | abpLocalization) }}
+        }
+      </div>
+    </div>
+  }
+</div>

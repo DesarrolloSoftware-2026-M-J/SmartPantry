@@ -131,6 +131,25 @@
     "ProductSearch:Barcode": "Código",
     "ProductSearch:NotAvailable": "No informado",
     "ProductSearch:Previous": "Anterior",
-    "ProductSearch:Next": "Siguiente"
+    "ProductSearch:Next": "Siguiente",
+    "ProductDetail:Title": "Detalle del producto",
+    "ProductDetail:Loading": "Cargando el producto...",
+    "ProductDetail:Back": "Volver a la búsqueda",
+    "ProductDetail:ViewDetail": "Ver detalle",
+    "ProductDetail:NotFound": "No encontramos este producto.",
+    "ProductDetail:RateLimited": "Hiciste demasiadas consultas. Esperá un momento y volvé a intentar.",
+    "ProductDetail:Unavailable": "El catálogo de productos no está disponible en este momento.",
+    "ProductDetail:Retry": "Reintentar",
+    "ProductDetail:Brand": "Marca",
+    "ProductDetail:Barcode": "Código de barras",
+    "ProductDetail:Categories": "Categorías",
+    "ProductDetail:Ingredients": "Ingredientes",
+    "ProductDetail:Allergens": "Alérgenos",
+    "ProductDetail:NutriScore": "Nutri-Score",
+    "ProductDetail:Nova": "Grupo NOVA",
+    "ProductDetail:NotAvailable": "No informado",
+    "ProductDetail:NoImage": "Sin imagen",
+    "ProductDetail:Source": "Fuente de los datos",
+    "ProductDetail:SourceOpenFoodFacts": "Open Food Facts"
   }
 }

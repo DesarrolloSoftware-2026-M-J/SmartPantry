@@ -14,7 +14,8 @@ namespace SmartPantry.ExternalCatalog;
 
 public class OpenFoodFactsProductCatalogClient : IExternalProductCatalogClient
 {
-    private const string Fields = "code,product_name,product_name_es,brands,image_front_url";
+    private const string Fields =
+      "code,product_name,product_name_es,brands,image_front_url," + "categories_tags,ingredients_tags,allergens_tags,nutriscore_grade,nova_group";
     private const string SearchFields = "code,product_name,brands,image_front_url";
     private const string SearchLanguages = "es,en";
     private readonly HttpClient _http;
@@ -89,7 +90,13 @@ public class OpenFoodFactsProductCatalogClient : IExternalProductCatalogClient
                 Barcode = body.Code ?? barcode,
                 Name = FirstNonBlank(body.Product.ProductNameEs, body.Product.ProductName),
                 Brand = FirstNonBlank(body.Product.Brands),
-                ImageUrl = FirstNonBlank(body.Product.ImageFrontUrl)
+                ImageUrl = FirstNonBlank(body.Product.ImageFrontUrl),
+                Categories = CleanTags(body.Product.CategoriesTags),
+                Ingredients = CleanTags(body.Product.IngredientsTags),
+                Allergens = CleanTags(body.Product.AllergensTags),
+                NutriScore = NormalizeNutriScore(body.Product.NutriscoreGrade),
+                Nova = NormalizeNova(body.Product.NovaGroup),
+                Source = ProductSources.OpenFoodFacts
             };
         }
     }
@@ -175,6 +182,22 @@ public class OpenFoodFactsProductCatalogClient : IExternalProductCatalogClient
 
         return string.Join(' ', cleaned.Split(' ', StringSplitOptions.RemoveEmptyEntries));
     }
+
+    private static List<string> CleanTags(IEnumerable<string>? tags) =>
+        (tags ?? Enumerable.Empty<string>())
+            .Where(tag => !string.IsNullOrWhiteSpace(tag))
+            .Select(tag => tag.Trim().ToLowerInvariant())
+            .Distinct()
+            .ToList();
+
+    private static string? NormalizeNutriScore(string? grade)
+    {
+        var value = grade?.Trim().ToUpperInvariant();
+        return value is "A" or "B" or "C" or "D" or "E" ? value : null;
+    }
+
+    private static int? NormalizeNova(int? group) =>
+        group is >= 1 and <= 4 ? group : null;
 
     private static string? FirstNonBlank(params string?[] values) =>
         values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
