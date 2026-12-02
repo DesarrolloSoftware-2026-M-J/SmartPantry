@@ -22,6 +22,7 @@ using Volo.Abp.SettingManagement.EntityFrameworkCore;
 using System;
 using System.Linq;
 using System.Text.Json;
+using SmartPantry.ExternalCalls;
 
 namespace SmartPantry.EntityFrameworkCore;
 
@@ -36,6 +37,7 @@ public class SmartPantryDbContext :
     public DbSet<PantryItem> PantryItems { get; set; }
     public DbSet<ExpirationWarning> ExpirationWarnings { get; set; }
     public DbSet<UserPreference> UserPreferences { get; set; }
+    public DbSet<ExternalCallLog> ExternalCallLogs { get; set; }
 
 
     #region Entities from the modules
@@ -154,7 +156,6 @@ public class SmartPantryDbContext :
             b.Property(x => x.UserId).IsRequired();
             b.Property(x => x.ShowAlerts).IsRequired();
 
-            // Las listas se guardan como JSON en una sola columna.
             var listConverter = new ValueConverter<IReadOnlyList<string>, string>(
                 list => JsonSerializer.Serialize(list, (JsonSerializerOptions?)null),
                 json => JsonSerializer.Deserialize<List<string>>(json, (JsonSerializerOptions?)null) ?? new List<string>());
@@ -172,10 +173,20 @@ public class SmartPantryDbContext :
                 .HasConversion(listConverter, listComparer)
                 .IsRequired();
 
-            // Una sola fila de preferencias por usuario.
             b.HasIndex(x => x.UserId)
                 .IsUnique()
                 .HasDatabaseName($"UX_{SmartPantryConsts.DbTablePrefix}UserPreferences_UserId");
+        });
+        
+        builder.Entity<ExternalCallLog>(b =>
+        {
+            b.ToTable(SmartPantryConsts.DbTablePrefix + "ExternalCallLogs", SmartPantryConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.CallType).IsRequired();
+            b.Property(x => x.DurationMs).IsRequired();
+            b.Property(x => x.Result).IsRequired();
+            b.Property(x => x.CreationTime).IsRequired();
+            b.HasIndex(x => x.CreationTime);
         });
     }
 }
