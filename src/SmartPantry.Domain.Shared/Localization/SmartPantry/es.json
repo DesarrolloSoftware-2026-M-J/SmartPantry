@@ -155,6 +155,17 @@
     "ProductDetail:NotAvailable": "No informado",
     "ProductDetail:NoImage": "Sin imagen",
     "ProductDetail:Source": "Fuente de los datos",
-    "ProductDetail:SourceOpenFoodFacts": "Open Food Facts"
+    "ProductDetail:SourceOpenFoodFacts": "Open Food Facts",
+    "ProductSave:Title": "Guardar en mi despensa",
+    "ProductSave:Submit": "Guardar y agregar a mi despensa",
+    "ProductSave:Quantity": "Cantidad (opcional)",
+    "ProductSave:Unit": "Unidad (opcional)",
+    "ProductSave:ExpirationDate": "Vencimiento (opcional)",
+    "ProductSave:Cancel": "Cancelar",
+    "ProductSave:Saved": "Producto guardado y agregado a tu despensa.",
+    "ProductSave:Error": "No pudimos guardar el producto. Intentá de nuevo.",
+    "ProductSave:QuantityInvalid": "La cantidad debe ser mayor a cero.",
+    "ProductSave:UnitTooLong": "La unidad puede tener hasta 32 caracteres.",
+    "ProductSave:GoToPantry": "Ver mi despensa"
   }
 }

@@ -120,6 +120,17 @@
     "ProductDetail:NotAvailable": "Not provided",
     "ProductDetail:NoImage": "No image",
     "ProductDetail:Source": "Data source",
-    "ProductDetail:SourceOpenFoodFacts": "Open Food Facts"
+    "ProductDetail:SourceOpenFoodFacts": "Open Food Facts",
+    "ProductSave:Title": "Save to my pantry",
+    "ProductSave:Submit": "Save and add to my pantry",
+    "ProductSave:Quantity": "Quantity (optional)",
+    "ProductSave:Unit": "Unit (optional)",
+    "ProductSave:ExpirationDate": "Expiration date (optional)",
+    "ProductSave:Cancel": "Cancel",
+    "ProductSave:Saved": "Product saved and added to your pantry.",
+    "ProductSave:Error": "We could not save the product. Please try again.",
+    "ProductSave:QuantityInvalid": "Quantity must be greater than zero.",
+    "ProductSave:UnitTooLong": "The unit can have at most 32 characters.",
+    "ProductSave:GoToPantry": "View my pantry"
   }
 }
