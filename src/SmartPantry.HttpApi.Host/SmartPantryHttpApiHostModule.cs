@@ -41,6 +41,8 @@ using Volo.Abp.OpenIddict;
 using Volo.Abp.Swashbuckle;
 using Volo.Abp.Studio.Client.AspNetCore;
 using Volo.Abp.Security.Claims;
+using Microsoft.Extensions.Logging;
+using SmartPantry.ExternalCalls;
 
 namespace SmartPantry;
 
@@ -266,12 +268,18 @@ public class SmartPantryHttpApiHostModule : AbpModule
         var offSection = configuration.GetSection("OpenFoodFacts");
 
         context.Services.Configure<OpenFoodFactsOptions>(offSection);
-        context.Services.AddHttpClient<IExternalProductCatalogClient, OpenFoodFactsProductCatalogClient>(client =>
+        context.Services.AddHttpClient<OpenFoodFactsProductCatalogClient>(client =>
         {
             client.BaseAddress = new Uri(offSection["BaseUrl"]!);
             client.Timeout = TimeSpan.FromSeconds(offSection.GetValue("TimeoutSeconds", 15));
             client.DefaultRequestHeaders.UserAgent.ParseAdd(offSection["UserAgent"]!);
         });
+
+        context.Services.AddTransient<IExternalProductCatalogClient>(provider =>
+            new LoggingProductCatalogClient(
+                provider.GetRequiredService<OpenFoodFactsProductCatalogClient>(),
+                provider.GetRequiredService<IExternalCallRecorder>(),
+                provider.GetRequiredService<ILogger<LoggingProductCatalogClient>>()));
     }
 
     private void ConfigureHealthChecks(ServiceConfigurationContext context)
