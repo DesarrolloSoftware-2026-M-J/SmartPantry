@@ -23,6 +23,11 @@ export interface PantryItemDto extends EntityDto<string> {
   unit?: string | null;
   daysUntilExpiration?: number | null;
   isExpiringSoon?: boolean;
+  note?: string | null;
+}
+
+export interface SetPantryItemNoteDto {
+  note?: string | null;
 }
 
 export interface UpdatePantryItemDto {
