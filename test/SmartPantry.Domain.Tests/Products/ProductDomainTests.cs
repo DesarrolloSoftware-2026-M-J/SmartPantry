@@ -53,7 +53,7 @@ public class ProductDomainTests
 
         Assert.Throws<ArgumentException>(() =>
         {
-            product.Update("Nombre nuevo", "   ", "654321");
+            product.Update("   ", "Terrabusi", "654321");
         });
 
         product.Name.ShouldBe("Galletitas");

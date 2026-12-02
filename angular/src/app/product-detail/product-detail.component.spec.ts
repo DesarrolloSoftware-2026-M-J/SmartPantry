@@ -2,6 +2,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, RouterLink, convertToParamMap } from '@angular/router';
 import { LocalizationPipe } from '@abp/ng.core';
+import { ToasterService } from '@abp/ng.theme.shared';
 import { Subject, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import {
@@ -9,6 +10,7 @@ import {
   ProductLookupService,
   ProductLookupStatus,
 } from '../proxy/product-lookup';
+import { ProductSaveService } from '../proxy/product-save';
 import { ProductDetailComponent } from './product-detail.component';
 
 // Reemplaza al pipe de localizacion: devuelve la clave tal cual, asi no depende del backend.
@@ -38,6 +40,8 @@ describe('ProductDetailComponent', () => {
   let fixture: ComponentFixture<ProductDetailComponent>;
 
   const service = { getByBarcode: vi.fn() };
+  const saveService = { saveAndAddToPantry: vi.fn() };
+  const toaster = { success: vi.fn(), warn: vi.fn(), error: vi.fn() };
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -48,6 +52,8 @@ describe('ProductDetailComponent', () => {
       imports: [ProductDetailComponent],
       providers: [
         { provide: ProductLookupService, useValue: service },
+        { provide: ProductSaveService, useValue: saveService },
+        { provide: ToasterService, useValue: toaster },
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap({ barcode }) } },
@@ -137,5 +143,100 @@ describe('ProductDetailComponent', () => {
 
     expect(html().querySelector('.alert-danger')).toBeNull();
     expect(text()).toContain('Nutella');
+  });
+
+  describe('guardar y agregar a la despensa', () => {
+    const openSaveForm = () => {
+      const button = Array.from(html().querySelectorAll('button')).find(b =>
+        b.textContent?.includes('::ProductSave:Submit'),
+      );
+      button!.click();
+      fixture.detectChanges();
+    };
+
+    it('muestra el boton solo cuando el producto existe', () => {
+      service.getByBarcode.mockReturnValue(
+        of({ status: ProductLookupStatus.NotFound, barcode: '0000000000000' }),
+      );
+      render('0000000000000');
+
+      expect(text()).not.toContain('::ProductSave:Submit');
+    });
+
+    it('guarda con los datos del formulario y avisa', () => {
+      service.getByBarcode.mockReturnValue(of(makeProduct()));
+      saveService.saveAndAddToPantry.mockReturnValue(of({}));
+      render('3017620422003');
+      openSaveForm();
+
+      fixture.componentInstance.saveForm.setValue({
+        quantity: 2,
+        unit: ' litros ',
+        expirationDate: '2026-12-31',
+      });
+      fixture.componentInstance.saveAndAdd();
+      fixture.detectChanges();
+
+      expect(saveService.saveAndAddToPantry).toHaveBeenCalledWith(
+        { barcode: '3017620422003', quantity: 2, unit: 'litros', expirationDate: '2026-12-31' },
+        { skipHandleError: true },
+      );
+      expect(toaster.success).toHaveBeenCalledWith('::ProductSave:Saved');
+      expect(html().querySelector('.alert-success')).not.toBeNull();
+    });
+
+    it('manda solo el codigo cuando los campos opcionales estan vacios', () => {
+      service.getByBarcode.mockReturnValue(of(makeProduct()));
+      saveService.saveAndAddToPantry.mockReturnValue(of({}));
+      render('3017620422003');
+      openSaveForm();
+
+      fixture.componentInstance.saveAndAdd();
+
+      expect(saveService.saveAndAddToPantry).toHaveBeenCalledWith(
+        {
+          barcode: '3017620422003',
+          quantity: undefined,
+          unit: undefined,
+          expirationDate: undefined,
+        },
+        { skipHandleError: true },
+      );
+    });
+
+    it('no envia si la cantidad es cero o negativa', () => {
+      service.getByBarcode.mockReturnValue(of(makeProduct()));
+      render('3017620422003');
+      openSaveForm();
+
+      fixture.componentInstance.saveForm.patchValue({ quantity: 0 });
+      fixture.componentInstance.saveAndAdd();
+      fixture.componentInstance.saveForm.patchValue({ quantity: -1 });
+      fixture.componentInstance.saveAndAdd();
+      fixture.detectChanges();
+
+      expect(saveService.saveAndAddToPantry).not.toHaveBeenCalled();
+      expect(text()).toContain('::ProductSave:QuantityInvalid');
+    });
+
+    it('muestra el mensaje del servidor si el guardado falla', () => {
+      service.getByBarcode.mockReturnValue(of(makeProduct()));
+      saveService.saveAndAddToPantry.mockReturnValue(
+        throwError(() => ({
+          status: 403,
+          error: { error: { message: 'No encontramos ese producto en el catálogo.' } },
+        })),
+      );
+      render('3017620422003');
+      openSaveForm();
+
+      fixture.componentInstance.saveAndAdd();
+      fixture.detectChanges();
+
+      expect(html().querySelector('.alert-danger')?.textContent).toContain(
+        'No encontramos ese producto en el catálogo.',
+      );
+      expect(toaster.success).not.toHaveBeenCalled();
+    });
   });
 });

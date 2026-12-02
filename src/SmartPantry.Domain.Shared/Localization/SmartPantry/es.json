@@ -39,6 +39,11 @@
     "TakePhoto": "Tomar foto",
     "ChoosePhoto": "Escoge una foto",
     "SmartPantry:QuantityMustBeGreaterThanZero": "La cantidad debe ser mayor a cero.",
+    "SmartPantry:ProductNameRequired": "El catálogo no informa el nombre de este producto, por eso no se puede guardar.",
+    "SmartPantry:ProductNotFoundInCatalog": "No encontramos ese producto en el catálogo.",
+    "SmartPantry:ExternalCatalogRateLimited": "Se hicieron demasiadas consultas al catálogo. Esperá un momento y volvé a intentar.",
+    "SmartPantry:ExternalCatalogUnavailable": "El catálogo de productos no está disponible en este momento.",
+    "Permission:ManageProducts": "Administrar productos globales",
     "Menu:Pantry": "Mi despensa",
     "Pantry:Title": "Mi despensa",
     "Pantry:Loading": "Cargando tu despensa...",
@@ -154,6 +159,17 @@
     "Pantry:Expired": "Vencido",
     "Pantry:ExpiresToday": "Vence hoy",
     "Pantry:ExpiresTomorrow": "Vence mañana",
-    "Pantry:ExpiresInDays": "Vence en {0} días"
+    "Pantry:ExpiresInDays": "Vence en {0} días",
+    "ProductSave:Title": "Guardar en mi despensa",
+    "ProductSave:Submit": "Guardar y agregar a mi despensa",
+    "ProductSave:Quantity": "Cantidad (opcional)",
+    "ProductSave:Unit": "Unidad (opcional)",
+    "ProductSave:ExpirationDate": "Vencimiento (opcional)",
+    "ProductSave:Cancel": "Cancelar",
+    "ProductSave:Saved": "Producto guardado y agregado a tu despensa.",
+    "ProductSave:Error": "No pudimos guardar el producto. Intentá de nuevo.",
+    "ProductSave:QuantityInvalid": "La cantidad debe ser mayor a cero.",
+    "ProductSave:UnitTooLong": "La unidad puede tener hasta 32 caracteres.",
+    "ProductSave:GoToPantry": "Ver mi despensa"
   }
 }
