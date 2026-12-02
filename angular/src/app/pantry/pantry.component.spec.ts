@@ -204,4 +204,77 @@ describe('PantryComponent', () => {
       { skipHandleError: true },
     );
   });
+  describe('insignia de vencimiento', () => {
+    const badges = () => html().querySelectorAll('.expiry-badge');
+
+    it.each([
+      [2, true, '::Pantry:ExpiresInDays', 'bg-warning'],
+      [1, true, '::Pantry:ExpiresTomorrow', 'bg-warning'],
+      [0, true, '::Pantry:ExpiresToday', 'bg-warning'],
+      [-2, true, '::Pantry:Expired', 'bg-danger'],
+    ])(
+      'destaca un item con %i dias restantes',
+      async (days, isExpiringSoon, key, cssClass) => {
+        service.getList.mockReturnValue(
+          of({
+            items: [makeItem({ daysUntilExpiration: days, isExpiringSoon })],
+            totalCount: 1,
+          }),
+        );
+        await render();
+
+        expect(badges().length).toBe(1);
+        expect(badges()[0].classList.contains(cssClass)).toBe(true);
+        expect(badges()[0].textContent).toContain(key);
+      },
+    );
+
+    it('no destaca un item que vence fuera del umbral', async () => {
+      service.getList.mockReturnValue(
+        of({
+          items: [makeItem({ daysUntilExpiration: 10, isExpiringSoon: false })],
+          totalCount: 1,
+        }),
+      );
+      await render();
+
+      expect(badges().length).toBe(0);
+    });
+
+    it('no destaca un item sin fecha de vencimiento', async () => {
+      service.getList.mockReturnValue(
+        of({
+          items: [
+            makeItem({
+              expirationDate: undefined,
+              daysUntilExpiration: undefined,
+              isExpiringSoon: false,
+            }),
+          ],
+          totalCount: 1,
+        }),
+      );
+      await render();
+
+      expect(badges().length).toBe(0);
+    });
+
+    it('no destaca un item consumido aunque este vencido', async () => {
+      service.getList.mockReturnValue(
+        of({
+          items: [
+            makeItem({
+              status: PantryItemStatus.Consumed,
+              daysUntilExpiration: -3,
+              isExpiringSoon: false,
+            }),
+          ],
+          totalCount: 1,
+        }),
+      );
+      await render();
+
+      expect(badges().length).toBe(0);
+    });
+  });
 });

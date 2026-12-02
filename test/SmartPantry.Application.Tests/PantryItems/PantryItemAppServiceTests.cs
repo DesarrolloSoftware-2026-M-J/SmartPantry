@@ -1,12 +1,15 @@
 ﻿using System;
+using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Shouldly;
+using SmartPantry.ExpirationWarnings;
 using SmartPantry.Products;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Modularity;
 using Volo.Abp.Security.Claims;
 using Xunit;
+using System.Linq;
 
 namespace SmartPantry.PantryItems;
 
@@ -190,5 +193,78 @@ public abstract class PantryItemAppServiceTests<TModule> : SmartPantryApplicatio
 
         list.TotalCount.ShouldBeGreaterThan(0);
         list.Items.ShouldAllBe(x => x.ProductName == product.Name);
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(3, true)]
+    [InlineData(4, false)]
+    [InlineData(-2, true)]
+    public async Task Should_Flag_Expiring_Soon_According_To_Threshold(int offset, bool expected)
+    {
+        var product = await CreateSampleProductAsync("7790010");
+        var today = ExpirationRules.TodayUtc();
+
+        var created = await _pantryItemAppService.CreateAsync(new CreatePantryItemDto
+        {
+            ProductId = product.Id,
+            ExpirationDate = today.AddDays(offset)
+        });
+
+        created.DaysUntilExpiration.ShouldBe(offset);
+        created.IsExpiringSoon.ShouldBe(expected);
+
+        var fetched = await _pantryItemAppService.GetAsync(created.Id);
+        fetched.DaysUntilExpiration.ShouldBe(offset);
+        fetched.IsExpiringSoon.ShouldBe(expected);
+    }
+
+    [Fact]
+    public async Task Should_Not_Flag_Item_Without_Expiration_Date()
+    {
+        var product = await CreateSampleProductAsync("7790011");
+
+        var created = await _pantryItemAppService.CreateAsync(new CreatePantryItemDto
+        {
+            ProductId = product.Id
+        });
+
+        created.ExpirationDate.ShouldBeNull();
+        created.DaysUntilExpiration.ShouldBeNull();
+        created.IsExpiringSoon.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Should_Not_Flag_Consumed_Item_Even_If_Expired()
+    {
+        var product = await CreateSampleProductAsync("7790012");
+        var created = await _pantryItemAppService.CreateAsync(new CreatePantryItemDto
+        {
+            ProductId = product.Id,
+            ExpirationDate = ExpirationRules.TodayUtc().AddDays(-1)
+        });
+        created.IsExpiringSoon.ShouldBeTrue();
+
+        var consumed = await _pantryItemAppService.MarkAsConsumedAsync(created.Id);
+
+        consumed.IsExpiringSoon.ShouldBeFalse();
+        consumed.DaysUntilExpiration.ShouldBe(-1); // el dato de días se conserva, solo no se destaca
+    }
+
+    [Fact]
+    public async Task Should_Include_Expiration_Flags_In_List()
+    {
+        var product = await CreateSampleProductAsync("7790013");
+        var created = await _pantryItemAppService.CreateAsync(new CreatePantryItemDto
+        {
+            ProductId = product.Id,
+            ExpirationDate = ExpirationRules.TodayUtc().AddDays(2)
+        });
+
+        var list = await _pantryItemAppService.GetListAsync(new GetPantryItemListDto());
+
+        var item = list.Items.Single(x => x.Id == created.Id);
+        item.DaysUntilExpiration.ShouldBe(2);
+        item.IsExpiringSoon.ShouldBeTrue();
     }
 }

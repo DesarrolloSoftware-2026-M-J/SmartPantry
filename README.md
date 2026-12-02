@@ -84,6 +84,16 @@ Se usó `ListService` de ABP para el listado. Maneja la paginación (`skipCount`
 ### Criterio de fechas
 El vencimiento es una fecha sin hora (`DateOnly`) y no tiene zona horaria. En la pantalla se muestra con el formato regional de la aplicación (`date: 'shortDate'`, que toma el idioma activo de ABP), sin conversión de zona horaria. El worker de avisos calcula "hoy" en **UTC** y corre cada hora, por lo que un cambio de fecha o de estado se refleja en los avisos en la siguiente corrida.
 
+### Ítems próximos a vencer (RF-13)
+
+Un ítem de "Mi despensa" se considera **próximo a vencer** cuando está **activo**, tiene fecha de vencimiento y esa fecha es menor o igual a **hoy + 3 días**. El umbral es de **3 días** y vive en un solo lugar: `ExpirationWarningConsts.WarningThresholdDays` (`SmartPantry.Domain.Shared`).
+
+- **Incluye** los que vencen hoy, el día límite (hoy + 3) y los **ya vencidos**.
+- **No se destacan** los ítems consumidos ni los que no tienen fecha de vencimiento (no se inventa ninguna fecha).
+- **Dónde se calcula:** en el backend, con la regla pura `ExpirationRules` (`SmartPantry.Domain.Shared`), que es la misma que usa el worker de avisos. `PantryItemDto` expone `DaysUntilExpiration` (0 = vence hoy, negativo = ya vencido, `null` = sin fecha) e `IsExpiringSoon`. Angular no calcula nada: solo muestra la insignia según esos campos.
+- **Criterio de "hoy":** el mismo que el resto del sistema, `DateOnly` en **UTC**. Como Argentina está en UTC-3, a partir de las 21:00 hora local "hoy" ya es el día siguiente para el sistema.
+- **En pantalla:** insignia roja "Vencido" para los vencidos y amarilla ("Vence hoy", "Vence mañana" o "Vence en N días") para el resto.
+
 ### Manejo de errores
 Las llamadas del listado, la edición, el consumo y la eliminación usan `skipHandleError`, para mostrar mensajes propios en lugar del cuadro genérico de ABP:
 - Fallo al cargar: aviso con botón "Reintentar".

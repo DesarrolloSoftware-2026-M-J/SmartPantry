@@ -1,4 +1,4 @@
-﻿  import { Component, OnInit, computed, inject, signal } from '@angular/core';
+  import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -67,6 +67,25 @@ export class PantryComponent implements OnInit {
 
   isIncomplete(item: PantryItemDto): boolean {
     return item.quantity == null || !item.expirationDate;
+  }
+
+  expirationBadge(
+    item: PantryItemDto,
+  ): { key: string; css: string; days: number } | null {
+    const days = item.daysUntilExpiration;
+    if (!item.isExpiringSoon || days == null) {
+      return null;
+    }
+    if (days < 0) {
+      return { key: '::Pantry:Expired', css: 'bg-danger', days };
+    }
+    if (days === 0) {
+      return { key: '::Pantry:ExpiresToday', css: 'bg-warning text-dark', days };
+    }
+    if (days === 1) {
+      return { key: '::Pantry:ExpiresTomorrow', css: 'bg-warning text-dark', days };
+    }
+    return { key: '::Pantry:ExpiresInDays', css: 'bg-warning text-dark', days };
   }
 
   startEdit(item: PantryItemDto): void {

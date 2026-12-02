@@ -13,4 +13,15 @@ public class PantryItemDto : EntityDto<Guid>
     public DateOnly? ExpirationDate { get; set; }
     public decimal? Quantity { get; set; }
     public string? Unit { get; set; }
+
+    /// <summary>
+    /// Días hasta el vencimiento (0 = vence hoy, negativo = ya vencido).
+    /// Null si el ítem no tiene fecha. Se calcula en el backend con "hoy" en UTC.
+    /// </summary>
+    public int? DaysUntilExpiration { get; set; }
+
+    /// <summary>
+    /// Verdadero si el ítem está activo y vence dentro del umbral (incluye vencidos).
+    /// </summary>
+    public bool IsExpiringSoon { get; set; }
 }
