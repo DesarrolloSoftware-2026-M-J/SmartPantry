@@ -9,4 +9,5 @@ public static class SmartPantryDomainErrorCodes
     public const string ProductNotFoundInCatalog = "SmartPantry:ProductNotFoundInCatalog";
     public const string ExternalCatalogRateLimited = "SmartPantry:ExternalCatalogRateLimited";
     public const string ExternalCatalogUnavailable = "SmartPantry:ExternalCatalogUnavailable";
+    public const string PantryItemNoteTooLong = "SmartPantry:PantryItemNoteTooLong";
 }

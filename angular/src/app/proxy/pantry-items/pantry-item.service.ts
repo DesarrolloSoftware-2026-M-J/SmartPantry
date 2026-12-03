@@ -1,4 +1,4 @@
-import type { CreatePantryItemDto, GetPantryItemListDto, PantryItemDto, UpdatePantryItemDto } from './models';
+import type { CreatePantryItemDto, GetPantryItemListDto, PantryItemDto, SetPantryItemNoteDto, UpdatePantryItemDto } from './models';
 import { RestService, Rest } from '@abp/ng.core';
 import type { PagedResultDto } from '@abp/ng.core';
 import { Injectable, inject } from '@angular/core';
@@ -62,6 +62,16 @@ export class PantryItemService {
       method: 'PUT',
       headers: { Accept: 'application/json' },
       url: `/api/app/pantry-item/${id}`,
+      body: input,
+    },
+    { apiName: this.apiName,...config });
+  
+
+  updateNote = (id: string, input: SetPantryItemNoteDto, config?: Partial<Rest.Config>) =>
+    this.restService.request<any, PantryItemDto>({
+      method: 'PUT',
+      headers: { Accept: 'application/json' },
+      url: `/api/app/pantry-item/${id}/note`,
       body: input,
     },
     { apiName: this.apiName,...config });
