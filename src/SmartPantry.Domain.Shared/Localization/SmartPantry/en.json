@@ -144,6 +144,8 @@
     "ProductSave:QuantityInvalid": "Quantity must be greater than zero.",
     "ProductSave:UnitTooLong": "The unit can have at most 32 characters.",
     "ProductSave:GoToPantry": "View my pantry",
+    "Footer:DataSource": "Product data: ",
+    "Footer:NoMedicalAdvice": "The information is for guidance only and does not replace medical or nutritional advice."
     "SmartPantry:PantryItemNoteTooLong": "The note cannot exceed {Max} characters."
   }
 }
