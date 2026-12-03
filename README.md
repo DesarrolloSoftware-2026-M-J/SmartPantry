@@ -94,6 +94,19 @@ Un ítem de "Mi despensa" se considera **próximo a vencer** cuando está **acti
 - **Criterio de "hoy":** el mismo que el resto del sistema, `DateOnly` en **UTC**. Como Argentina está en UTC-3, a partir de las 21:00 hora local "hoy" ya es el día siguiente para el sistema.
 - **En pantalla:** insignia roja "Vencido" para los vencidos y amarilla ("Vence hoy", "Vence mañana" o "Vence en N días") para el resto.
 
+### Notas privadas (RF-14)
+
+Cada ítem de la despensa puede tener una nota personal, por ejemplo "comprar en el mayorista".
+
+- **Dónde se guarda:** columna opcional `Note` en `PantryItem` (`nvarchar(500)`). No hay tabla aparte porque cada ítem tiene un único dueño.
+- **Límite:** 500 caracteres, definido en un solo lugar del backend: `PantryItemConsts.MaxNoteLength`. La pantalla repite el límite por usabilidad, pero el servidor es la fuente de verdad.
+- **Normalización:** el dominio recorta los espacios (`Trim`). Una nota vacía o en blanco se guarda como `null`.
+- **Guardar y borrar:** un único endpoint, `PUT /api/app/pantry-item/{id}/note`. Si la nota llega vacía, se borra.
+- **Ítems consumidos:** la nota se puede ver y editar también en el historial, a diferencia de cantidad, unidad y vencimiento. Por eso no forma parte de `UpdatePantryItemDto`.
+- **Privacidad:** la nota solo viaja en el DTO de su dueño. Un ítem ajeno responde 404, también para un administrador.
+- **Errores:** nota demasiado larga responde 400 con el mensaje localizado.
+- **Pantalla:** botón "Nota" en cada ítem, con panel de edición y contador de caracteres. La nota se muestra debajo del nombre del producto.
+
 ### Manejo de errores
 Las llamadas del listado, la edición, el consumo y la eliminación usan `skipHandleError`, para mostrar mensajes propios en lugar del cuadro genérico de ABP:
 - Fallo al cargar: aviso con botón "Reintentar".
