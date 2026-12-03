@@ -35,6 +35,7 @@ describe('PantryComponent', () => {
   const service = {
     getList: vi.fn(),
     update: vi.fn(),
+    updateNote: vi.fn(),
     markAsConsumed: vi.fn(),
     delete: vi.fn(),
   };
@@ -275,6 +276,159 @@ describe('PantryComponent', () => {
       await render();
 
       expect(badges().length).toBe(0);
+    });
+  });
+
+  describe('nota privada', () => {
+    const noteText = () => html().querySelector('tbody small.text-muted');
+
+    it('muestra la nota del item y no muestra nada si no tiene', async () => {
+      service.getList.mockReturnValue(
+        of({
+          items: [makeItem({ note: 'comprar en el mayorista' }), makeItem({ id: 'item-2' })],
+          totalCount: 2,
+        }),
+      );
+      await render();
+
+      const notes = html().querySelectorAll('tbody small.text-muted');
+      expect(notes.length).toBe(1);
+      expect(notes[0].textContent).toContain('comprar en el mayorista');
+    });
+
+    it('permite abrir la nota tambien en un item consumido', async () => {
+      service.getList.mockReturnValue(
+        of({
+          items: [makeItem({ status: PantryItemStatus.Consumed, note: 'historial' })],
+          totalCount: 1,
+        }),
+      );
+      await render();
+
+      expect(buttonByKey('::Pantry:Edit')).toBeUndefined();
+      buttonByKey('::Pantry:Note')!.click();
+      await refresh();
+
+      expect(component.noteEditing()?.id).toBe('item-1');
+      expect(component.noteControl.value).toBe('historial');
+    });
+
+    it('guarda la nota recortada, avisa y cierra el panel', async () => {
+      service.getList.mockReturnValue(of({ items: [makeItem()], totalCount: 1 }));
+      service.updateNote.mockReturnValue(of(makeItem({ note: 'comprar' })));
+      await render();
+
+      buttonByKey('::Pantry:Note')!.click();
+      await refresh();
+      component.noteControl.setValue('  comprar  ');
+      component.saveNote();
+
+      expect(service.updateNote).toHaveBeenCalledWith(
+        'item-1',
+        { note: 'comprar' },
+        { skipHandleError: true },
+      );
+      expect(toaster.success).toHaveBeenCalledWith('::Pantry:NoteSaved');
+      expect(component.noteEditing()).toBeNull();
+      expect(service.getList.mock.calls.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('borra la nota si se guarda vacia o en blanco', async () => {
+      service.getList.mockReturnValue(
+        of({ items: [makeItem({ note: 'vieja' })], totalCount: 1 }),
+      );
+      service.updateNote.mockReturnValue(of(makeItem({ note: undefined })));
+      await render();
+
+      buttonByKey('::Pantry:Note')!.click();
+      await refresh();
+      component.noteControl.setValue('   ');
+      component.saveNote();
+
+      expect(service.updateNote).toHaveBeenCalledWith(
+        'item-1',
+        { note: null },
+        { skipHandleError: true },
+      );
+      expect(toaster.success).toHaveBeenCalledWith('::Pantry:NoteDeleted');
+    });
+
+    it('no llama al servidor si la nota supera el maximo', async () => {
+      service.getList.mockReturnValue(of({ items: [makeItem()], totalCount: 1 }));
+      await render();
+
+      buttonByKey('::Pantry:Note')!.click();
+      await refresh();
+      component.noteControl.setValue('a'.repeat(component.maxNoteLength + 1));
+      component.saveNote();
+      await refresh();
+
+      expect(service.updateNote).not.toHaveBeenCalled();
+      expect(component.noteEditing()).not.toBeNull();
+      expect(html().textContent).toContain('::Pantry:NoteTooLong');
+    });
+
+    it('permite escribir exactamente el maximo', async () => {
+      service.getList.mockReturnValue(of({ items: [makeItem()], totalCount: 1 }));
+      service.updateNote.mockReturnValue(of(makeItem()));
+      await render();
+
+      buttonByKey('::Pantry:Note')!.click();
+      await refresh();
+      component.noteControl.setValue('a'.repeat(component.maxNoteLength));
+      component.saveNote();
+
+      expect(service.updateNote).toHaveBeenCalledTimes(1);
+    });
+
+    it('cancelar cierra el panel sin llamar al servidor', async () => {
+      service.getList.mockReturnValue(of({ items: [makeItem()], totalCount: 1 }));
+      await render();
+
+      buttonByKey('::Pantry:Note')!.click();
+      await refresh();
+      component.cancelNote();
+
+      expect(component.noteEditing()).toBeNull();
+      expect(service.updateNote).not.toHaveBeenCalled();
+    });
+
+    it('avisa, cierra el panel y recarga si el item ya no existe (404)', async () => {
+      service.getList.mockReturnValue(of({ items: [makeItem()], totalCount: 1 }));
+      service.updateNote.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
+      await render();
+
+      buttonByKey('::Pantry:Note')!.click();
+      await refresh();
+      component.noteControl.setValue('hola');
+      component.saveNote();
+
+      expect(toaster.warn).toHaveBeenCalledWith('::Pantry:ItemNotFound');
+      expect(component.noteEditing()).toBeNull();
+      expect(service.getList.mock.calls.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('muestra el mensaje del servidor ante un 400 y conserva lo escrito', async () => {
+      service.getList.mockReturnValue(of({ items: [makeItem()], totalCount: 1 }));
+      service.updateNote.mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 400,
+              error: { error: { message: 'La nota no puede superar los 500 caracteres.' } },
+            }),
+        ),
+      );
+      await render();
+
+      buttonByKey('::Pantry:Note')!.click();
+      await refresh();
+      component.noteControl.setValue('hola');
+      component.saveNote();
+
+      expect(toaster.error).toHaveBeenCalledWith('La nota no puede superar los 500 caracteres.');
+      expect(component.noteEditing()).not.toBeNull();
+      expect(component.noteControl.value).toBe('hola');
     });
   });
 });
