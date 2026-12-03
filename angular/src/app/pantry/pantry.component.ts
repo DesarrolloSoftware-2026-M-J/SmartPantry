@@ -32,6 +32,11 @@ export class PantryComponent implements OnInit {
   editing = signal<PantryItemDto | null>(null);
   saving = signal(false);
 
+  readonly maxNoteLength = 500;
+  noteEditing = signal<PantryItemDto | null>(null);
+  savingNote = signal(false);
+  noteControl = this.fb.control<string>('', [Validators.maxLength(this.maxNoteLength)]);
+
   form = this.fb.group({
     quantity: this.fb.control<number | null>(null, [Validators.min(0.001)]),
     unit: this.fb.control<string>('', [Validators.maxLength(32)]),
@@ -99,6 +104,40 @@ export class PantryComponent implements OnInit {
 
   cancelEdit(): void {
     this.editing.set(null);
+  }
+
+  startNote(item: PantryItemDto): void {
+    this.noteEditing.set(item);
+    this.noteControl.reset(item.note ?? '');
+  }
+
+  cancelNote(): void {
+    this.noteEditing.set(null);
+  }
+
+  saveNote(): void {
+    const item = this.noteEditing();
+    if (!item) {
+      return;
+    }
+    if (this.noteControl.invalid) {
+      this.noteControl.markAsTouched();
+      return;
+    }
+
+    const note = (this.noteControl.value ?? '').trim() || null;
+    this.savingNote.set(true);
+    this.pantryItemService
+      .updateNote(item.id!, { note }, { skipHandleError: true })
+      .pipe(finalize(() => this.savingNote.set(false)))
+      .subscribe({
+        next: () => {
+          this.toaster.success(note ? '::Pantry:NoteSaved' : '::Pantry:NoteDeleted');
+          this.noteEditing.set(null);
+          this.list.get();
+        },
+        error: err => this.onActionError(err),
+      });
   }
 
   save(): void {
@@ -172,6 +211,8 @@ export class PantryComponent implements OnInit {
     if (err?.status === 404) {
       this.toaster.warn('::Pantry:ItemNotFound');
       this.editing.set(null);
+      this.editing.set(null);
+      this.noteEditing.set(null);
       this.list.get();
       return;
     }

@@ -29,6 +29,7 @@ public class SmartPantryHttpApiModule : AbpModule
         {
             options.Map(SmartPantryDomainErrorCodes.UserPreferenceItemTooLong, HttpStatusCode.BadRequest);
             options.Map(SmartPantryDomainErrorCodes.UserPreferenceTooManyItems, HttpStatusCode.BadRequest);
+            options.Map(SmartPantryDomainErrorCodes.PantryItemNoteTooLong, HttpStatusCode.BadRequest);
         });
     }
 

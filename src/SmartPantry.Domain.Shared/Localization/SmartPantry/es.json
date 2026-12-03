@@ -160,6 +160,14 @@
     "Pantry:ExpiresToday": "Vence hoy",
     "Pantry:ExpiresTomorrow": "Vence mañana",
     "Pantry:ExpiresInDays": "Vence en {0} días",
+    "Pantry:Note": "Nota",
+    "Pantry:NoteTitle": "Nota privada",
+    "Pantry:NoteLabel": "Tu nota sobre este ítem",
+    "Pantry:NotePlaceholder": "Ej.: comprar en el mayorista",
+    "Pantry:NoteHelp": "Solo vos la ves. Si la dejás vacía, se borra.",
+    "Pantry:NoteTooLong": "La nota no puede superar los {0} caracteres.",
+    "Pantry:NoteSaved": "Nota guardada",
+    "Pantry:NoteDeleted": "Nota eliminada",
     "ProductSave:Title": "Guardar en mi despensa",
     "ProductSave:Submit": "Guardar y agregar a mi despensa",
     "ProductSave:Quantity": "Cantidad (opcional)",
@@ -170,6 +178,7 @@
     "ProductSave:Error": "No pudimos guardar el producto. Intentá de nuevo.",
     "ProductSave:QuantityInvalid": "La cantidad debe ser mayor a cero.",
     "ProductSave:UnitTooLong": "La unidad puede tener hasta 32 caracteres.",
-    "ProductSave:GoToPantry": "Ver mi despensa"
+    "ProductSave:GoToPantry": "Ver mi despensa",
+    "SmartPantry:PantryItemNoteTooLong": "La nota no puede superar los {Max} caracteres."
   }
 }

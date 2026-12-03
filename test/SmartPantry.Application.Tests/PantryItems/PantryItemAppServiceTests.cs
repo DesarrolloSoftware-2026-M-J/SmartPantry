@@ -10,6 +10,7 @@ using Volo.Abp.Modularity;
 using Volo.Abp.Security.Claims;
 using Xunit;
 using System.Linq;
+using Volo.Abp;
 
 namespace SmartPantry.PantryItems;
 
@@ -35,6 +36,17 @@ public abstract class PantryItemAppServiceTests<TModule> : SmartPantryApplicatio
             Brand = "La Serenísima",
             Barcode = barcode
         });
+    }
+
+    private IDisposable ChangeToOtherUser()
+    {
+        var otherPrincipal = new ClaimsPrincipal(new ClaimsIdentity(new[]
+        {
+            new Claim(AbpClaimTypes.UserId, Guid.NewGuid().ToString()),
+            new Claim(AbpClaimTypes.UserName, "other_user")
+        }));
+
+        return _currentPrincipalAccessor.Change(otherPrincipal);
     }
 
     [Fact]
@@ -266,5 +278,140 @@ public abstract class PantryItemAppServiceTests<TModule> : SmartPantryApplicatio
         var item = list.Items.Single(x => x.Id == created.Id);
         item.DaysUntilExpiration.ShouldBe(2);
         item.IsExpiringSoon.ShouldBeTrue();
+    }
+
+
+    [Fact]
+    public async Task Should_Create_Item_Without_Note()
+    {
+        var product = await CreateSampleProductAsync("7790020");
+
+        var created = await _pantryItemAppService.CreateAsync(new CreatePantryItemDto
+        {
+            ProductId = product.Id
+        });
+
+        created.Note.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Should_Save_And_Replace_Note()
+    {
+        var product = await CreateSampleProductAsync("7790021");
+        var item = await _pantryItemAppService.CreateAsync(new CreatePantryItemDto { ProductId = product.Id });
+
+        var saved = await _pantryItemAppService.UpdateNoteAsync(item.Id, new SetPantryItemNoteDto
+        {
+            Note = "  Comprar la marca de siempre  "
+        });
+
+        saved.Note.ShouldBe("Comprar la marca de siempre");
+
+        var fetched = await _pantryItemAppService.GetAsync(item.Id);
+        fetched.Note.ShouldBe("Comprar la marca de siempre");
+
+        var list = await _pantryItemAppService.GetListAsync(new GetPantryItemListDto());
+        list.Items.Single(x => x.Id == item.Id).Note.ShouldBe("Comprar la marca de siempre");
+
+        var replaced = await _pantryItemAppService.UpdateNoteAsync(item.Id, new SetPantryItemNoteDto
+        {
+            Note = "Mejor probar otra marca"
+        });
+
+        replaced.Note.ShouldBe("Mejor probar otra marca");
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData(null)]
+    public async Task Should_Delete_Note_When_Empty_Or_Blank(string? value)
+    {
+        var product = await CreateSampleProductAsync("7790022");
+        var item = await _pantryItemAppService.CreateAsync(new CreatePantryItemDto { ProductId = product.Id });
+        await _pantryItemAppService.UpdateNoteAsync(item.Id, new SetPantryItemNoteDto { Note = "Algo" });
+
+        var cleared = await _pantryItemAppService.UpdateNoteAsync(item.Id, new SetPantryItemNoteDto { Note = value });
+
+        cleared.Note.ShouldBeNull();
+        (await _pantryItemAppService.GetAsync(item.Id)).Note.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Should_Keep_Note_When_Updating_Details()
+    {
+        var product = await CreateSampleProductAsync("7790023");
+        var item = await _pantryItemAppService.CreateAsync(new CreatePantryItemDto { ProductId = product.Id });
+        await _pantryItemAppService.UpdateNoteAsync(item.Id, new SetPantryItemNoteDto { Note = "Mi nota" });
+
+        var updated = await _pantryItemAppService.UpdateAsync(item.Id, new UpdatePantryItemDto { Quantity = 4m });
+
+        updated.Note.ShouldBe("Mi nota");
+    }
+
+    [Fact]
+    public async Task Should_Allow_Note_On_Consumed_Item()
+    {
+        var product = await CreateSampleProductAsync("7790024");
+        var item = await _pantryItemAppService.CreateAsync(new CreatePantryItemDto { ProductId = product.Id });
+        await _pantryItemAppService.MarkAsConsumedAsync(item.Id);
+
+        var saved = await _pantryItemAppService.UpdateNoteAsync(item.Id, new SetPantryItemNoteDto
+        {
+            Note = "Estaba rico, repetir"
+        });
+
+        saved.Status.ShouldBe(PantryItemStatus.Consumed);
+        saved.Note.ShouldBe("Estaba rico, repetir");
+    }
+
+    [Fact]
+    public async Task Should_Reject_Too_Long_Note_And_Keep_Previous_One()
+    {
+        var product = await CreateSampleProductAsync("7790025");
+        var item = await _pantryItemAppService.CreateAsync(new CreatePantryItemDto { ProductId = product.Id });
+        await _pantryItemAppService.UpdateNoteAsync(item.Id, new SetPantryItemNoteDto { Note = "Original" });
+
+        var ex = await Assert.ThrowsAsync<BusinessException>(async () =>
+        {
+            await _pantryItemAppService.UpdateNoteAsync(item.Id, new SetPantryItemNoteDto
+            {
+                Note = new string('a', PantryItemConsts.MaxNoteLength + 1)
+            });
+        });
+
+        ex.Code.ShouldBe(SmartPantryDomainErrorCodes.PantryItemNoteTooLong);
+        (await _pantryItemAppService.GetAsync(item.Id)).Note.ShouldBe("Original");
+    }
+
+    [Fact]
+    public async Task Should_Not_Allow_Another_User_To_Read_Or_Change_Note()
+    {
+        var product = await CreateSampleProductAsync("7790026");
+        var item = await _pantryItemAppService.CreateAsync(new CreatePantryItemDto { ProductId = product.Id });
+        await _pantryItemAppService.UpdateNoteAsync(item.Id, new SetPantryItemNoteDto { Note = "Privada" });
+
+        using (ChangeToOtherUser())
+        {
+            await Assert.ThrowsAsync<EntityNotFoundException>(async () =>
+            {
+                await _pantryItemAppService.UpdateNoteAsync(item.Id, new SetPantryItemNoteDto { Note = "Hackeada" });
+            });
+
+            await Assert.ThrowsAsync<EntityNotFoundException>(async () =>
+            {
+                await _pantryItemAppService.UpdateNoteAsync(item.Id, new SetPantryItemNoteDto { Note = "" });
+            });
+
+            await Assert.ThrowsAsync<EntityNotFoundException>(async () =>
+            {
+                await _pantryItemAppService.GetAsync(item.Id);
+            });
+
+            var list = await _pantryItemAppService.GetListAsync(new GetPantryItemListDto());
+            list.Items.ShouldNotContain(x => x.Id == item.Id);
+        }
+
+        (await _pantryItemAppService.GetAsync(item.Id)).Note.ShouldBe("Privada");
     }
 }

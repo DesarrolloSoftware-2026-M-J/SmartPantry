@@ -12,6 +12,7 @@ public class PantryItem : AggregateRoot<Guid>
     public DateOnly? ExpirationDate { get; private set; }
     public decimal? Quantity { get; private set; }
     public string? Unit { get; private set; }
+    public string? Note { get; private set; }
 
     private PantryItem()
     {
@@ -47,6 +48,19 @@ public class PantryItem : AggregateRoot<Guid>
     public void MarkAsConsumed()
     {
         Status = PantryItemStatus.Consumed;
+    }
+
+    public void SetNote(string? note)
+    {
+        var normalized = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+
+        if (normalized is not null && normalized.Length > PantryItemConsts.MaxNoteLength)
+        {
+            throw new BusinessException(SmartPantryDomainErrorCodes.PantryItemNoteTooLong)
+                .WithData("Max", PantryItemConsts.MaxNoteLength);
+        }
+
+        Note = normalized;
     }
 
     private void SetQuantityAndUnit(decimal? quantity, string? unit)
