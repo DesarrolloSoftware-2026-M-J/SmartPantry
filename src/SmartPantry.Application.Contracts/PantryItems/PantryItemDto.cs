@@ -29,4 +29,10 @@ public class PantryItemDto : EntityDto<Guid>
     /// Nota privada del dueño sobre este ítem. Null si no tiene.
     /// </summary>
     public string? Note { get; set; }
+
+    /// <summary>
+    /// Advertencia calculada con las preferencias del usuario actual. Null si no vigila nada.
+    /// No se guarda: se calcula en cada lectura.
+    /// </summary>
+    public SmartPantry.PreferenceAlerts.PreferenceAlertDto? PreferenceAlert { get; set; }
 }

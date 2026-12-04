@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Volo.Abp.Application.Services;
 using Microsoft.AspNetCore.Authorization;
+using SmartPantry.PreferenceAlerts;
 
 namespace SmartPantry.ProductLookup;
 
@@ -10,10 +11,14 @@ namespace SmartPantry.ProductLookup;
 public class ProductLookupAppService : SmartPantryAppService, IProductLookupAppService
 {
     private readonly IExternalProductCatalogClient _catalogClient;
+    private readonly IPreferenceAlertCalculator _alertCalculator;
 
-    public ProductLookupAppService(IExternalProductCatalogClient catalogClient)
+    public ProductLookupAppService(
+        IExternalProductCatalogClient catalogClient,
+        IPreferenceAlertCalculator alertCalculator)
     {
         _catalogClient = catalogClient;
+        _alertCalculator = alertCalculator;
     }
 
     public async Task<ProductLookupResultDto> GetByBarcodeAsync(BarcodeLookupInputDto input)
@@ -31,6 +36,8 @@ public class ProductLookupAppService : SmartPantryAppService, IProductLookupAppS
                 };
             }
 
+            var alertContext = await _alertCalculator.GetContextAsync();
+
             return new ProductLookupResultDto
             {
                 Status = ProductLookupStatus.Found,
@@ -43,7 +50,9 @@ public class ProductLookupAppService : SmartPantryAppService, IProductLookupAppS
                 Allergens = external.Allergens,
                 NutriScore = external.NutriScore,
                 Nova = external.Nova,
-                Source = external.Source
+                Source = external.Source,
+                PreferenceAlert = _alertCalculator.Calculate(
+                    alertContext, external.Allergens, external.Ingredients)
             };
         }
         catch (ExternalCatalogRateLimitException)
@@ -63,10 +72,11 @@ public class ProductLookupAppService : SmartPantryAppService, IProductLookupAppS
             };
         }
     }
+
     public async Task<ProductSearchResultDto> GetByTextAsync(ProductSearchInputDto input)
-    { 
-       var skipCount = Math.Max(input.SkipCount, 0);
-       var maxResultCount = Math.Clamp(input.MaxResultCount, 1, ProductSearchConsts.MaxPageSize);
+    {
+        var skipCount = Math.Max(input.SkipCount, 0);
+        var maxResultCount = Math.Clamp(input.MaxResultCount, 1, ProductSearchConsts.MaxPageSize);
 
         try
         {

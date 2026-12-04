@@ -17,4 +17,5 @@ public class ProductLookupResultDto
     public string? NutriScore { get; set; }
     public int? Nova { get; set; }
     public string? Source { get; set; }
+    public SmartPantry.PreferenceAlerts.PreferenceAlertDto? PreferenceAlert { get; set; }
 }
