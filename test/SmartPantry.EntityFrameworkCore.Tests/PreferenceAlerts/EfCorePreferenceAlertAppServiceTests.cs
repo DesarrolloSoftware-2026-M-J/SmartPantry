@@ -1,0 +1,7 @@
+﻿using SmartPantry.EntityFrameworkCore;
+
+namespace SmartPantry.PreferenceAlerts;
+
+public class EfCorePreferenceAlertAppServiceTests : PreferenceAlertAppServiceTests<SmartPantryEntityFrameworkCoreTestModule>
+{
+}
