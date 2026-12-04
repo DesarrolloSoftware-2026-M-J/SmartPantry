@@ -107,6 +107,22 @@ Cada ítem de la despensa puede tener una nota personal, por ejemplo "comprar en
 - **Errores:** nota demasiado larga responde 400 con el mensaje localizado.
 - **Pantalla:** botón "Nota" en cada ítem, con panel de edición y contador de caracteres. La nota se muestra debajo del nombre del producto.
 
+### Advertencias por preferencias (RF-12)
+
+Al abrir un producto o la despensa, la app compara los alérgenos e ingredientes del producto con las preferencias de la persona (RF-03) y muestra una advertencia informativa. **No es un diagnóstico ni un consejo médico**: el aviso se muestra siempre en el detalle y en "Mi despensa".
+
+- **No se guardan**: se calculan en cada lectura, así que no hay tabla ni migración, y no pueden duplicarse.
+- **Regla**: `PreferenceAlertRules` (`Domain.Shared`). Tres resultados:
+  - *Coincide*: el producto contiene algo vigilado. Se informa aunque falten otros datos.
+  - *No verificable*: no hay coincidencias, pero faltan los alérgenos o ingredientes que hacían falta para comparar. Nunca se dice "seguro" con datos faltantes (regla 2).
+  - *Sin coincidencias*: los datos están completos y nada coincide. El texto dice "en los datos disponibles", no "seguro".
+  - Si la persona no vigila nada, no hay advertencia.
+- **Alérgenos**: se comparan como etiquetas de Open Food Facts (`en:milk`), el mismo formato de la lista fija de preferencias.
+- **Ingredientes**: se comparan por palabras completas, sin distinguir mayúsculas ni acentos y sin el prefijo de idioma. `milk` coincide con `en:skimmed-milk-powder`, pero `nut` no coincide con `en:coconut`. Open Food Facts devuelve las etiquetas en inglés, por lo que conviene escribir los ingredientes vigilados como figuran allí. Para lo más importante están los alérgenos.
+- **Dato no informado**: una lista nula o vacía en `Product` significa "no informado". Un producto realmente sin alérgenos figura como "no verificable".
+- **Privacidad (regla 3)**: se usan solo las preferencias del usuario actual (`PreferenceAlertCalculator`). No participan las notas.
+- **Dónde se calcula**: `PantryItemDto.PreferenceAlert` (despensa, también al guardar y agregar) y `ProductLookupResultDto.PreferenceAlert` (detalle). El campo `ShowAlerts` viaja en la alerta: Angular oculta la alerta si está desactivado, pero el aviso de no consejo médico se muestra siempre.
+
 ### Manejo de errores
 Las llamadas del listado, la edición, el consumo y la eliminación usan `skipHandleError`, para mostrar mensajes propios en lugar del cuadro genérico de ABP:
 - Fallo al cargar: aviso con botón "Reintentar".
