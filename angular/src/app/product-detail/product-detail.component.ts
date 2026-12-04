@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,11 +12,12 @@ import {
   ProductLookupService,
   ProductLookupStatus,
 } from '../proxy/product-lookup';
+import { PreferenceAlertComponent } from '../preference-alert/preference-alert.component';
 
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [LocalizationPipe, RouterLink, ReactiveFormsModule],
+  imports: [LocalizationPipe, RouterLink, ReactiveFormsModule, PreferenceAlertComponent],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.scss',
 })

@@ -7,6 +7,8 @@ import { Subject, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { PantryItemDto, PantryItemService, PantryItemStatus } from '../proxy/pantry-items';
 import { PantryComponent } from './pantry.component';
+import { PreferenceAlertComponent } from '../preference-alert/preference-alert.component';
+import { PreferenceAlertStatus } from '../proxy/preference-alerts';
 
 // Reemplaza al pipe de localizacion: devuelve la clave tal cual, asi no depende del backend.
 @Pipe({ name: 'abpLocalization', standalone: true })
@@ -58,6 +60,10 @@ describe('PantryComponent', () => {
       ],
     });
     TestBed.overrideComponent(PantryComponent, {
+      remove: { imports: [LocalizationPipe] },
+      add: { imports: [FakeLocalizationPipe] },
+    });
+    TestBed.overrideComponent(PreferenceAlertComponent, {
       remove: { imports: [LocalizationPipe] },
       add: { imports: [FakeLocalizationPipe] },
     });
@@ -429,6 +435,78 @@ describe('PantryComponent', () => {
       expect(toaster.error).toHaveBeenCalledWith('La nota no puede superar los 500 caracteres.');
       expect(component.noteEditing()).not.toBeNull();
       expect(component.noteControl.value).toBe('hola');
+    });
+  });
+  describe('advertencias por preferencias', () => {
+    it('muestra siempre el aviso de que no es consejo médico', async () => {
+      service.getList.mockReturnValue(of({ items: [], totalCount: 0 }));
+      await render();
+
+      expect(html().textContent).toContain('::PreferenceAlert:Disclaimer');
+    });
+
+    it('muestra la insignia en el item que contiene algo vigilado', async () => {
+      service.getList.mockReturnValue(
+        of({
+          items: [
+            makeItem({
+              preferenceAlert: {
+                status: PreferenceAlertStatus.Match,
+                matchedAllergens: ['en:milk'],
+                matchedIngredients: [],
+                showAlerts: true,
+              },
+            }),
+            makeItem({ id: 'item-2' }),
+          ],
+          totalCount: 2,
+        }),
+      );
+      await render();
+
+      expect(html().querySelectorAll('.badge.bg-danger.preference-alert').length).toBe(1);
+    });
+
+    it('muestra "no verificable" cuando faltan datos del producto', async () => {
+      service.getList.mockReturnValue(
+        of({
+          items: [
+            makeItem({
+              preferenceAlert: {
+                status: PreferenceAlertStatus.NotVerifiable,
+                matchedAllergens: [],
+                matchedIngredients: [],
+                showAlerts: true,
+              },
+            }),
+          ],
+          totalCount: 1,
+        }),
+      );
+      await render();
+
+      expect(html().querySelectorAll('.badge.bg-warning.preference-alert').length).toBe(1);
+    });
+
+    it('con las alertas desactivadas no aparece ninguna', async () => {
+      service.getList.mockReturnValue(
+        of({
+          items: [
+            makeItem({
+              preferenceAlert: {
+                status: PreferenceAlertStatus.Match,
+                matchedAllergens: ['en:milk'],
+                matchedIngredients: [],
+                showAlerts: false,
+              },
+            }),
+          ],
+          totalCount: 1,
+        }),
+      );
+      await render();
+
+      expect(html().querySelector('.preference-alert')).toBeNull();
     });
   });
 });

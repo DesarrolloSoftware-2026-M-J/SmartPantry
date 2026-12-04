@@ -1,6 +1,10 @@
 <div class="container">
   <h2 class="mb-3">{{ '::Pantry:Title' | abpLocalization }}</h2>
+  <h2 class="mb-3">{{ '::Pantry:Title' | abpLocalization }}</h2>
 
+  <p class="text-muted small mb-3 preference-disclaimer">
+    {{ '::PreferenceAlert:Disclaimer' | abpLocalization }}
+  </p>
   @if (loading()) {
   <div class="text-center my-5" role="status">
     <div class="spinner-border" aria-hidden="true"></div>
@@ -131,6 +135,7 @@
               @if (item.note) {
               <small class="d-block text-muted" style="white-space: pre-line">{{ item.note }}</small>
               }
+              <app-preference-alert [alert]="item.preferenceAlert" [compact]="true" />
             </span>
           </td>
           <td [attr.data-label]="'::Pantry:Brand' | abpLocalization">
