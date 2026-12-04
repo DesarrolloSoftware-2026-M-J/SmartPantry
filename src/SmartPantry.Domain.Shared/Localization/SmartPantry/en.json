@@ -146,6 +146,12 @@
     "ProductSave:GoToPantry": "View my pantry",
     "Footer:DataSource": "Product data: ",
     "Footer:NoMedicalAdvice": "The information is for guidance only and does not replace medical or nutritional advice.",
+    "PreferenceAlert:Match": "Contains something you watch",
+    "PreferenceAlert:MatchShort": "Contains what you watch",
+    "PreferenceAlert:NotVerifiable": "Not verifiable: the product is missing allergen or ingredient data, so it can't be compared with your preferences.",
+    "PreferenceAlert:NotVerifiableShort": "Not verifiable",
+    "PreferenceAlert:NoMatchFound": "No matches found in the available data.",
+    "PreferenceAlert:Disclaimer": "This app does not provide medical diagnosis or advice. Data comes from Open Food Facts and may be incomplete.",
     "SmartPantry:PantryItemNoteTooLong": "The note cannot exceed {Max} characters."
   }
 }

@@ -1,0 +1,60 @@
+@if (alert(); as a) {
+  @if (a.showAlerts) {
+    @let allergens = a.matchedAllergens ?? [];
+    @let ingredients = a.matchedIngredients ?? [];
+
+    @if (a.status === Status.Match) {
+      @if (compact()) {
+<span class="badge bg-danger preference-alert ms-2" data-status="match">
+  {{ '::PreferenceAlert:MatchShort' | abpLocalization }}
+</span>
+<small class="d-block text-danger">
+  @for (tag of allergens; track tag) {
+  <span class="me-1">
+    @if (allergenLabelKey(tag); as key) {
+    {{ key | abpLocalization }}
+    } @else {
+    {{ humanize(tag) }}
+    }
+  </span>
+  }
+  @for (tag of ingredients; track tag) {
+  <span class="me-1">{{ humanize(tag) }}</span>
+  }
+</small>
+      } @else {
+<div class="alert alert-danger preference-alert" data-status="match" role="alert">
+  <strong>{{ '::PreferenceAlert:Match' | abpLocalization }}</strong>
+  <div class="mt-1">
+    @for (tag of allergens; track tag) {
+    <span class="badge bg-danger me-1">
+      @if (allergenLabelKey(tag); as key) {
+      {{ key | abpLocalization }}
+      } @else {
+      {{ humanize(tag) }}
+      }
+    </span>
+    }
+    @for (tag of ingredients; track tag) {
+    <span class="badge bg-danger me-1">{{ humanize(tag) }}</span>
+    }
+  </div>
+</div>
+      }
+    } @else if (a.status === Status.NotVerifiable) {
+      @if (compact()) {
+<span class="badge bg-warning text-dark preference-alert ms-2" data-status="not-verifiable">
+  {{ '::PreferenceAlert:NotVerifiableShort' | abpLocalization }}
+</span>
+      } @else {
+<div class="alert alert-warning preference-alert" data-status="not-verifiable" role="alert">
+  {{ '::PreferenceAlert:NotVerifiable' | abpLocalization }}
+</div>
+      }
+    } @else {
+<small class="d-block text-muted preference-alert" data-status="no-match">
+  {{ '::PreferenceAlert:NoMatchFound' | abpLocalization }}
+</small>
+    }
+  }
+}

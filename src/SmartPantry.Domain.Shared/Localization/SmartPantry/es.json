@@ -181,6 +181,12 @@
     "ProductSave:GoToPantry": "Ver mi despensa",
     "Footer:DataSource": "Datos de productos: ",
     "Footer:NoMedicalAdvice": "La información es orientativa y no reemplaza el consejo médico ni nutricional.",
+    "PreferenceAlert:Match": "Contiene algo que vigilás",
+    "PreferenceAlert:MatchShort": "Contiene lo que vigilás",
+    "PreferenceAlert:NotVerifiable": "No verificable: al producto le faltan datos de alérgenos o ingredientes, así que no podemos compararlo con tus preferencias.",
+    "PreferenceAlert:NotVerifiableShort": "No verificable",
+    "PreferenceAlert:NoMatchFound": "No se encontraron coincidencias en los datos disponibles.",
+    "PreferenceAlert:Disclaimer": "La app no da diagnóstico ni consejo médico. La información viene de Open Food Facts y puede estar incompleta.",
     "SmartPantry:PantryItemNoteTooLong": "La nota no puede superar los {Max} caracteres."
   }
 }
