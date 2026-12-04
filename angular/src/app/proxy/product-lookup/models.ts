@@ -1,4 +1,5 @@
 import type { ProductLookupStatus } from './product-lookup-status.enum';
+import type { PreferenceAlertDto } from '../preference-alerts/models';
 import type { PagedResultRequestDto } from '@abp/ng.core';
 
 export interface BarcodeLookupInputDto {
@@ -17,6 +18,7 @@ export interface ProductLookupResultDto {
   nutriScore?: string | null;
   nova?: number | null;
   source?: string | null;
+  preferenceAlert?: PreferenceAlertDto | null;
 }
 
 export interface ProductSearchInputDto extends PagedResultRequestDto {
