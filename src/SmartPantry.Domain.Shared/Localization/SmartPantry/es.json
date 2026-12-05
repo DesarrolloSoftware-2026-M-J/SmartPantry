@@ -44,6 +44,7 @@
     "SmartPantry:ExternalCatalogRateLimited": "Se hicieron demasiadas consultas al catálogo. Esperá un momento y volvé a intentar.",
     "SmartPantry:ExternalCatalogUnavailable": "El catálogo de productos no está disponible en este momento.",
     "Permission:ManageProducts": "Administrar productos globales",
+    "Permission:ViewMetrics": "Ver métricas de la integración",
     "Menu:Pantry": "Mi despensa",
     "Pantry:Title": "Mi despensa",
     "Pantry:Loading": "Cargando tu despensa...",

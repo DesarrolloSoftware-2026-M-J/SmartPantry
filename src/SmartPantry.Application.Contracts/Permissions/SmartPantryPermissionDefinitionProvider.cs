@@ -11,6 +11,7 @@ public class SmartPantryPermissionDefinitionProvider : PermissionDefinitionProvi
         var myGroup = context.AddGroup(SmartPantryPermissions.GroupName);
 
         myGroup.AddPermission(SmartPantryPermissions.ManageProducts, L("Permission:ManageProducts"));
+        myGroup.AddPermission(SmartPantryPermissions.ViewMetrics, L("Permission:ViewMetrics"));
     }
 
     private static LocalizableString L(string name)

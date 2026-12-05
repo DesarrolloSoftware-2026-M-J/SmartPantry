@@ -11,6 +11,7 @@
     "SmartPantry:ExternalCatalogRateLimited": "Too many requests to the catalog. Wait a moment and try again.",
     "SmartPantry:ExternalCatalogUnavailable": "The product catalog is not available right now.",
     "Permission:ManageProducts": "Manage global products",
+    "Permission:ViewMetrics": "View integration metrics",
     "Menu:Pantry": "My pantry",
     "Pantry:Title": "My pantry",
     "Pantry:Loading": "Loading your pantry...",
