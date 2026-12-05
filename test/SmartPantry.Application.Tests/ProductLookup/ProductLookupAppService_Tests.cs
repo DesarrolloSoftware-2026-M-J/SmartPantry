@@ -1,6 +1,7 @@
 ﻿using System.Threading.Tasks;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
+using SmartPantry.PreferenceAlerts;
 using Xunit;
 
 namespace SmartPantry.ProductLookup;
@@ -13,7 +14,8 @@ public class ProductLookupAppService_Tests
     public ProductLookupAppService_Tests()
     {
         _catalog = Substitute.For<IExternalProductCatalogClient>();
-        _appService = new ProductLookupAppService(_catalog);
+        _appService = new ProductLookupAppService(_catalog, Substitute.For<IPreferenceAlertCalculator>());
+
     }
 
     [Fact]

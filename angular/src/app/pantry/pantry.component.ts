@@ -6,11 +6,12 @@ import { LocalizationPipe, ListService, PagedResultDto } from '@abp/ng.core';
 import { Confirmation, ConfirmationService, ToasterService } from '@abp/ng.theme.shared';
 import { PantryItemDto, PantryItemService, PantryItemStatus } from '../proxy/pantry-items';
 import { catchError, finalize, of } from 'rxjs';
+import { PreferenceAlertComponent } from '../preference-alert/preference-alert.component';
 
 @Component({
   selector: 'app-pantry',
   standalone: true,
-  imports: [LocalizationPipe, DatePipe, ReactiveFormsModule],
+  imports: [LocalizationPipe, DatePipe, ReactiveFormsModule, PreferenceAlertComponent],
   providers: [ListService],
   templateUrl: './pantry.component.html',
   styleUrl: './pantry.component.scss',

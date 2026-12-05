@@ -1,4 +1,4 @@
-﻿import { Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, RouterLink, convertToParamMap } from '@angular/router';
 import { LocalizationPipe } from '@abp/ng.core';
@@ -12,6 +12,8 @@ import {
 } from '../proxy/product-lookup';
 import { ProductSaveService } from '../proxy/product-save';
 import { ProductDetailComponent } from './product-detail.component';
+import { PreferenceAlertComponent } from '../preference-alert/preference-alert.component';
+import { PreferenceAlertStatus } from '../proxy/preference-alerts';
 
 // Reemplaza al pipe de localizacion: devuelve la clave tal cual, asi no depende del backend.
 @Pipe({ name: 'abpLocalization', standalone: true })
@@ -46,6 +48,71 @@ describe('ProductDetailComponent', () => {
   beforeEach(() => {
     vi.resetAllMocks();
   });
+  describe('advertencias por preferencias', () => {
+    it('muestra siempre el aviso de que no es consejo médico', () => {
+      service.getByBarcode.mockReturnValue(of(makeProduct()));
+      render('3017620422003');
+
+      expect(text()).toContain('::PreferenceAlert:Disclaimer');
+    });
+
+    it('muestra la alerta cuando el producto contiene algo vigilado', () => {
+      service.getByBarcode.mockReturnValue(
+        of(
+          makeProduct({
+            preferenceAlert: {
+              status: PreferenceAlertStatus.Match,
+              matchedAllergens: ['en:milk'],
+              matchedIngredients: [],
+              showAlerts: true,
+            },
+          }),
+        ),
+      );
+      render('3017620422003');
+
+      expect(html().querySelector('.alert-danger.preference-alert')).not.toBeNull();
+    });
+
+    it('muestra "no verificable" si faltan datos', () => {
+      service.getByBarcode.mockReturnValue(
+        of(
+          makeProduct({
+            ingredients: [],
+            allergens: [],
+            preferenceAlert: {
+              status: PreferenceAlertStatus.NotVerifiable,
+              matchedAllergens: [],
+              matchedIngredients: [],
+              showAlerts: true,
+            },
+          }),
+        ),
+      );
+      render('3017620422003');
+
+      expect(text()).toContain('::PreferenceAlert:NotVerifiable');
+    });
+
+    it('con las alertas desactivadas no muestra la alerta pero sí el aviso', () => {
+      service.getByBarcode.mockReturnValue(
+        of(
+          makeProduct({
+            preferenceAlert: {
+              status: PreferenceAlertStatus.Match,
+              matchedAllergens: ['en:milk'],
+              matchedIngredients: [],
+              showAlerts: false,
+            },
+          }),
+        ),
+      );
+      render('3017620422003');
+
+      expect(html().querySelector('.preference-alert')).toBeNull();
+      expect(text()).toContain('::PreferenceAlert:Disclaimer');
+    });
+  });
 
   function render(barcode: string): void {
     TestBed.configureTestingModule({
@@ -62,6 +129,10 @@ describe('ProductDetailComponent', () => {
     });
     TestBed.overrideComponent(ProductDetailComponent, {
       remove: { imports: [LocalizationPipe, RouterLink] },
+      add: { imports: [FakeLocalizationPipe] },
+    });
+    TestBed.overrideComponent(PreferenceAlertComponent, {
+      remove: { imports: [LocalizationPipe] },
       add: { imports: [FakeLocalizationPipe] },
     });
     fixture = TestBed.createComponent(ProductDetailComponent);
