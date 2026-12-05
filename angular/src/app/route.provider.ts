@@ -36,5 +36,13 @@ function configureRoutes() {
       order: 4,
       layout: eLayoutType.application,
     },
+    {
+      path: '/metrics',
+      name: '::Menu:Metrics',
+      iconClass: 'fas fa-chart-bar',
+      order: 5,
+      layout: eLayoutType.application,
+      requiredPolicy: 'SmartPantry.ViewMetrics',
+    },
   ]);
 }
