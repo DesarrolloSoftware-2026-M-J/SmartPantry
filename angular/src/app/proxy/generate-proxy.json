@@ -1239,6 +1239,71 @@
       "rootPath": "app",
       "remoteServiceName": "Default",
       "controllers": {
+        "SmartPantry.Metrics.MetricsAppService": {
+          "controllerName": "Metrics",
+          "controllerGroupName": "Metrics",
+          "isRemoteService": true,
+          "isIntegrationService": false,
+          "apiVersion": null,
+          "type": "SmartPantry.Metrics.MetricsAppService",
+          "summary": null,
+          "remarks": null,
+          "description": null,
+          "displayName": null,
+          "interfaces": [
+            {
+              "type": "SmartPantry.Metrics.IMetricsAppService",
+              "name": "IMetricsAppService",
+              "methods": [
+                {
+                  "name": "GetIntegrationMetricsAsync",
+                  "parametersOnMethod": [],
+                  "returnValue": {
+                    "type": "SmartPantry.Metrics.IntegrationMetricsDto",
+                    "typeSimple": "SmartPantry.Metrics.IntegrationMetricsDto",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
+                  }
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "GetIntegrationMetricsAsync": {
+              "uniqueName": "GetIntegrationMetricsAsync",
+              "name": "GetIntegrationMetricsAsync",
+              "httpMethod": "GET",
+              "url": "api/app/metrics/integration-metrics",
+              "supportedVersions": [],
+              "parametersOnMethod": [],
+              "parameters": [],
+              "returnValue": {
+                "type": "SmartPantry.Metrics.IntegrationMetricsDto",
+                "typeSimple": "SmartPantry.Metrics.IntegrationMetricsDto",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
+              },
+              "allowAnonymous": false,
+              "authorizeDatas": [
+                {
+                  "policy": "SmartPantry.ViewMetrics",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "SmartPantry.Metrics.IMetricsAppService",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
+            }
+          }
+        },
         "SmartPantry.PantryItems.PantryItemAppService": {
           "controllerName": "PantryItem",
           "controllerGroupName": "PantryItem",
@@ -7054,6 +7119,143 @@
     }
   },
   "types": {
+    "SmartPantry.ExternalCalls.ExternalCallType": {
+      "baseType": "System.Enum",
+      "isEnum": true,
+      "enumNames": [
+        "Barcode",
+        "Text"
+      ],
+      "enumValues": [
+        1,
+        2
+      ],
+      "genericArguments": null,
+      "properties": null,
+      "summary": null,
+      "remarks": null,
+      "description": null,
+      "displayName": null
+    },
+    "SmartPantry.Metrics.ExternalCallMetricsDto": {
+      "baseType": null,
+      "isEnum": false,
+      "enumNames": null,
+      "enumValues": null,
+      "genericArguments": null,
+      "properties": [
+        {
+          "name": "TotalCalls",
+          "jsonName": null,
+          "type": "System.Int64",
+          "typeSimple": "number",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": null,
+          "isNullable": false,
+          "summary": null,
+          "description": null,
+          "displayName": null
+        },
+        {
+          "name": "ErrorCalls",
+          "jsonName": null,
+          "type": "System.Int64",
+          "typeSimple": "number",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": null,
+          "isNullable": false,
+          "summary": null,
+          "description": null,
+          "displayName": null
+        },
+        {
+          "name": "AverageDurationMs",
+          "jsonName": null,
+          "type": "System.Double?",
+          "typeSimple": "number?",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": null,
+          "isNullable": true,
+          "summary": null,
+          "description": null,
+          "displayName": null
+        }
+      ],
+      "summary": null,
+      "remarks": null,
+      "description": null,
+      "displayName": null
+    },
+    "SmartPantry.Metrics.ExternalCallTypeMetricsDto": {
+      "baseType": "SmartPantry.Metrics.ExternalCallMetricsDto",
+      "isEnum": false,
+      "enumNames": null,
+      "enumValues": null,
+      "genericArguments": null,
+      "properties": [
+        {
+          "name": "CallType",
+          "jsonName": null,
+          "type": "SmartPantry.ExternalCalls.ExternalCallType",
+          "typeSimple": "enum",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": null,
+          "isNullable": false,
+          "summary": null,
+          "description": null,
+          "displayName": null
+        }
+      ],
+      "summary": null,
+      "remarks": null,
+      "description": null,
+      "displayName": null
+    },
+    "SmartPantry.Metrics.IntegrationMetricsDto": {
+      "baseType": "SmartPantry.Metrics.ExternalCallMetricsDto",
+      "isEnum": false,
+      "enumNames": null,
+      "enumValues": null,
+      "genericArguments": null,
+      "properties": [
+        {
+          "name": "ByType",
+          "jsonName": null,
+          "type": "[SmartPantry.Metrics.ExternalCallTypeMetricsDto]",
+          "typeSimple": "[SmartPantry.Metrics.ExternalCallTypeMetricsDto]",
+          "isRequired": false,
+          "minLength": null,
+          "maxLength": null,
+          "minimum": null,
+          "maximum": null,
+          "regex": null,
+          "isNullable": false,
+          "summary": null,
+          "description": null,
+          "displayName": null
+        }
+      ],
+      "summary": null,
+      "remarks": null,
+      "description": null,
+      "displayName": null
+    },
     "SmartPantry.PantryItems.CreatePantryItemDto": {
       "baseType": null,
       "isEnum": false,
