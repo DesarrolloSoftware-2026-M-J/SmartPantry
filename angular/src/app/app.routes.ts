@@ -30,6 +30,12 @@ export const APP_ROUTES: Routes = [
       import('./preferences/preferences.component').then(c => c.PreferencesComponent),
   },
   {
+    path: 'metrics',
+    canActivate: [authGuard, permissionGuard],
+    data: { requiredPolicy: 'SmartPantry.ViewMetrics' },
+    loadComponent: () => import('./metrics/metrics.component').then(c => c.MetricsComponent),
+  },
+  {
     path: 'products/search',
     canActivate: [authGuard],
     loadComponent: () =>

@@ -123,6 +123,22 @@ Al abrir un producto o la despensa, la app compara los alérgenos e ingredientes
 - **Privacidad (regla 3)**: se usan solo las preferencias del usuario actual (`PreferenceAlertCalculator`). No participan las notas.
 - **Dónde se calcula**: `PantryItemDto.PreferenceAlert` (despensa, también al guardar y agregar) y `ProductLookupResultDto.PreferenceAlert` (detalle). El campo `ShowAlerts` viaja en la alerta: Angular oculta la alerta si está desactivado, pero el aviso de no consejo médico se muestra siempre.
 
+### Métricas de la integración (HU-05)
+
+Pantalla `/metrics` para que un **administrador** consulte cómo se está usando la integración con Open Food Facts y detecte errores o uso excesivo. Se alimenta de los registros `ExternalCallLog` que guarda el registro de llamadas externas.
+
+- **Qué muestra:** total de llamadas, cantidad de errores, duración promedio (ms) y un desglose por tipo de llamada (código de barras y texto).
+- **Permiso:** `SmartPantry.ViewMetrics` (`SmartPantryPermissions.ViewMetrics`), definido en `SmartPantryPermissionDefinitionProvider`. El rol `admin` lo recibe al correr el DbMigrator, así que **después de actualizar hay que correrlo** o el administrador recibe 403. Es un permiso propio y no una comprobación del rol, igual que `ManageProducts`.
+- **Endpoint:** `GET /api/app/metrics/integration-metrics` (`MetricsAppService`, con `[Authorize(SmartPantryPermissions.ViewMetrics)]` en la clase). Sin sesión responde 401; un usuario sin el permiso responde 403.
+- **Cálculo:** se hace en la base, con una sola consulta agrupada por tipo y resultado, sin cargar los registros en memoria. El promedio total es suma de duraciones sobre cantidad de llamadas, no un promedio de promedios.
+- **Sin llamadas:** los totales son 0 y el promedio es `null`; la pantalla lo muestra como "No disponible", sin inventar un 0.
+- **Desglose por tipo:** siempre trae las dos filas (`Barcode` y `Text`), aunque una no tenga llamadas, para que la pantalla no tenga que adivinar.
+- **Privacidad:** solo se leen los registros de `ExternalCallLog` (tipo, duración, resultado y fecha). No se guardan ni se muestran datos de autenticación, respuestas completas, notas ni preferencias de nadie.
+- **Sin migración:** es solo lectura. Lo único nuevo en la base es el permiso, que se carga con el DbMigrator.
+- **Pantalla:** tarjetas con los totales y tabla con el desglose. Estados de carga, error con "Reintentar" y vacío (sin llamadas registradas). La ruta usa `authGuard` y `permissionGuard`, y el menú "Métricas" solo aparece con el permiso. Ocultar el menú no reemplaza la autorización: el servidor es quien responde 403.
+- **Pruebas:** las pruebas de aplicación usan `AlwaysAllowAuthorizationService`, así que no prueban la política HTTP. Solo verifican el cálculo y que la clase exija `ViewMetrics`; el 401 y el 403 se comprobaron por Swagger y `curl`.
+- **Limitación:** no hay filtro por fechas; las métricas son acumuladas desde el primer registro.
+
 ### Manejo de errores
 Las llamadas del listado, la edición, el consumo y la eliminación usan `skipHandleError`, para mostrar mensajes propios en lugar del cuadro genérico de ABP:
 - Fallo al cargar: aviso con botón "Reintentar".
