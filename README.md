@@ -139,6 +139,25 @@ Pantalla `/metrics` para que un **administrador** consulte cómo se está usando
 - **Pruebas:** las pruebas de aplicación usan `AlwaysAllowAuthorizationService`, así que no prueban la política HTTP. Solo verifican el cálculo y que la clase exija `ViewMetrics`; el 401 y el 403 se comprobaron por Swagger y `curl`.
 - **Limitación:** no hay filtro por fechas; las métricas son acumuladas desde el primer registro.
 
+### Revisión global de pantallas (issue #48)
+
+Se recorrieron todas las pantallas a 375 px y en escritorio, con los estados de carga, error y no encontrado o vacío, y cambiando el idioma entre español e inglés. La carga se probó con el perfil de red Slow 3G y el error apagando el backend con la app abierta.
+
+Hallazgo corregido: la Home era la plantilla por defecto de ABP, con textos fijos en inglés. Se reemplazó por una Home de SmartPantry con textos localizados (`Home:*`). Una búsqueda de textos fijos en plantillas y archivos `.ts` no encontró otros casos.
+
+| Pantalla | Ruta | 375 px | Escritorio | Carga | Error con Reintentar | No encontrado o vacío | es/en |
+|---|---|---|---|---|---|---|---|
+| Home | `/` | OK | OK | no aplica | no aplica | no aplica | OK (corregido) |
+| Búsqueda de productos | `/products/search` | OK | OK | OK | OK | OK | OK |
+| Detalle de producto | `/products/:barcode` | OK | OK | OK | OK | OK | OK |
+| Guardar y agregar | detalle | OK | OK | no aplica | OK | validaciones OK | OK |
+| Mi despensa | `/pantry` | OK | OK | OK | OK | OK | OK |
+| Preferencias | `/preferences` | OK | OK | OK | OK | no aplica | OK |
+| Métricas (admin) | `/metrics` | OK | OK | OK | OK | OK | OK |
+| Cuenta y administración | ABP | OK | OK | no aplica | no aplica | no aplica | OK |
+
+Decisiones: la fecha de vencimiento ya pasada se permite a propósito, porque el ítem se destaca como "Vencido" en Mi despensa. Un aviso al cargar una fecha vencida queda como posible mejora.
+
 ### Manejo de errores
 Las llamadas del listado, la edición, el consumo y la eliminación usan `skipHandleError`, para mostrar mensajes propios en lugar del cuadro genérico de ABP:
 - Fallo al cargar: aviso con botón "Reintentar".

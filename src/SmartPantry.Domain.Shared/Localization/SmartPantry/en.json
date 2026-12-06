@@ -167,6 +167,12 @@
     "PreferenceAlert:NotVerifiableShort": "Not verifiable",
     "PreferenceAlert:NoMatchFound": "No matches found in the available data.",
     "PreferenceAlert:Disclaimer": "This app does not provide medical diagnosis or advice. Data comes from Open Food Facts and may be incomplete.",
-    "SmartPantry:PantryItemNoteTooLong": "The note cannot exceed {Max} characters."
+    "SmartPantry:PantryItemNoteTooLong": "The note cannot exceed {Max} characters.",
+    "Home:Title": "Smart pantry",
+    "Home:Subtitle": "Search packaged products, save the ones you use and see what is about to expire.",
+    "Home:SearchProducts": "Search products",
+    "Home:MyPantry": "My pantry",
+    "Home:LoginHelp": "Log in to use your pantry.",
+    "Home:Login": "Log in"
   }
 }

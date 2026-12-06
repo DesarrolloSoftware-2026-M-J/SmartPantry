@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AuthService, LocalizationPipe } from '@abp/ng.core';
 
 @Component({
@@ -6,13 +7,13 @@ import { AuthService, LocalizationPipe } from '@abp/ng.core';
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [LocalizationPipe]
+  imports: [LocalizationPipe, RouterLink],
 })
 export class HomeComponent {
   private authService = inject(AuthService);
 
   get hasLoggedIn(): boolean {
-    return this.authService.isAuthenticated
+    return this.authService.isAuthenticated;
   }
 
   login() {
