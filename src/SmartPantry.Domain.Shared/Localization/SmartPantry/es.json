@@ -202,6 +202,12 @@
     "PreferenceAlert:NotVerifiableShort": "No verificable",
     "PreferenceAlert:NoMatchFound": "No se encontraron coincidencias en los datos disponibles.",
     "PreferenceAlert:Disclaimer": "La app no da diagnóstico ni consejo médico. La información viene de Open Food Facts y puede estar incompleta.",
-    "SmartPantry:PantryItemNoteTooLong": "La nota no puede superar los {Max} caracteres."
+    "SmartPantry:PantryItemNoteTooLong": "La nota no puede superar los {Max} caracteres.",
+    "Home:Title": "Despensa inteligente",
+    "Home:Subtitle": "Buscá productos envasados, guardá los que usás y mirá qué se te está por vencer.",
+    "Home:SearchProducts": "Buscar productos",
+    "Home:MyPantry": "Mi despensa",
+    "Home:LoginHelp": "Iniciá sesión para usar tu despensa.",
+    "Home:Login": "Iniciar sesión"
   }
 }
