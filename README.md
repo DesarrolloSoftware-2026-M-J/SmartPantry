@@ -28,6 +28,21 @@ Antes de la primera ejecución, es obligatorio apuntar la solución a tu base de
   "Default": "Server=LAPTOP-5SVGC5EI;Database=SmartPantry;Trusted_Connection=True;TrustServerCertificate=True;"
 } 
 ```
+Reemplazá `LAPTOP-5SVGC5EI` por el nombre de tu servidor SQL Server (es el que aparece en SSMS al conectarte).
+
+## Variables de configuración
+
+Están en `src/SmartPantry.HttpApi.Host/appsettings.json`. No hace falta ninguna clave ni credencial: Open Food Facts es una API pública. El repositorio no contiene credenciales.
+
+| Clave | Para qué sirve | Valor por defecto |
+|---|---|---|
+| `ConnectionStrings:Default` | Base de datos SQL Server (también en el `appsettings.json` del DbMigrator) | Ver "Configuración local" (autenticación de Windows, sin usuario ni contraseña) |
+| `OpenFoodFacts:BaseUrl` | Consulta por código de barras | `https://world.openfoodfacts.org/` |
+| `OpenFoodFacts:SearchBaseUrl` | Búsqueda por texto (Search-a-licious) | `https://search.openfoodfacts.org/` |
+| `OpenFoodFacts:TimeoutSeconds` | Tiempo de espera de cada llamada externa | `15` |
+| `OpenFoodFacts:UserAgent` | Identifica a la aplicación ante Open Food Facts | `SmartPantry/1.0 (+https://github.com/DesarrolloSoftware-2026-M-J/SmartPantry)` |
+| `App:SelfUrl` | URL del backend | `https://localhost:44391` |
+| `App:AngularUrl` | URL del frontend | `http://localhost:4200` |
 
 # Cómo arrancar el proyecto:
 
@@ -46,9 +61,17 @@ Puedes correr el proyecto migrador desde Visual Studio o por terminal:
     cd src/SmartPantry.DbMigrator
     dotnet run
 
+Después de correr el DbMigrator existe el usuario administrador `admin` con contraseña `1q2w3E*` (la que crea ABP por defecto, solo para desarrollo local). Con ese usuario se entra a la pantalla de Métricas.
+
+Si actualizás el proyecto, volvé a correr el DbMigrator: da al rol `admin` el permiso `SmartPantry.ViewMetrics`. Sin eso, Métricas responde 403.
+
+**Orden de arranque:** 1) DbMigrator, 2) Backend (API), 3) Frontend (Angular).
+    
+
 ## Iniciar el Backend (API):
     cd src/SmartPantry.HttpApi.Host
     dotnet run
+    
 
 ## Iniciar el Frontend (Angular):
 Abre una nueva terminal, ve a la carpeta de Angular y arranca el servidor web:
@@ -72,6 +95,8 @@ Comandos utilizados por el grupo para comprobar la correcta compilación y ejecu
 * Frontend (Angular): (Ejecutados desde la carpeta /angular)
     yarn build
     yarn test --no-watch
+
+Las pruebas de la integración con Open Food Facts usan un mock de `IExternalProductCatalogClient` y respuestas HTTP simuladas: no se conectan a Internet.
 
 ## TP10 - Pantalla "Mi despensa" (RF-11)
 
@@ -189,3 +214,29 @@ Pantalla `/preferences` para configurar los alérgenos e ingredientes a vigilar 
 - **Con `skipHandleError`.** El componente maneja sus propios errores: reintento al cargar y mensaje del servidor al guardar. No se muestran códigos de estado como único mensaje.
 - **Estados de la pantalla.** Carga, error con reintento y formulario con datos. No tiene estado "vacío": sin preferencias se muestra el formulario con los valores por defecto.
 - **Alérgenos con lista fija.** Open Food Facts devuelve los alérgenos como etiquetas en inglés (por ejemplo `en:milk`), por eso se eligen de una lista y se guardan con esa etiqueta. Los ingredientes son texto libre.
+
+## Evidencia de la integración externa (Open Food Facts)
+
+La aplicación consulta Open Food Facts desde el backend. Angular nunca lo llama: usa solo la API propia.
+
+- **Código de barras:** `OpenFoodFactsProductCatalogClient` (en `HttpApi.Host`), registrado con `IHttpClientFactory` y usado desde `Application` a través de la interfaz `IExternalProductCatalogClient`.
+- **Texto libre:** Search-a-licious (`OpenFoodFacts:SearchBaseUrl`).
+- **Configuración:** ver "Variables de configuración". No se usan claves ni credenciales.
+- **Origen de los datos:** el detalle del producto indica que la información viene de Open Food Facts. La aplicación no garantiza que los datos de terceros sean completos ni exactos, y no ofrece consejo médico.
+- **Registro de cada llamada:** se guarda el tipo (código o texto), la duración, el resultado (éxito o error) y la fecha, en la tabla `AppExternalCallLogs`. No se guardan tokens, datos de autenticación ni la respuesta completa.
+- **Métricas:** la pantalla `/metrics` (solo administrador) se calcula a partir de esos registros.
+- **Pruebas:** se usan un mock de `IExternalProductCatalogClient` y respuestas HTTP simuladas, sin Internet.
+
+
+### Casos comprobados
+
+Casos comprobados durante la revisión de pantallas, con la aplicación conectada a Open Food Facts. Las capturas de cada caso están en la sección "Evidencia" del [Pull Request #49](https://github.com/DesarrolloSoftware-2026-M-J/SmartPantry/pull/49).
+
+| Caso | Qué se vio |
+|---|---|
+| Búsqueda por código de barras | Resultado del producto encontrado |
+| Producto no encontrado | Mensaje de que no hay resultados |
+| Búsqueda por texto | Lista de resultados |
+| Error al buscar (backend apagado) | Mensaje de error con botón para reintentar |
+| Detalle de un producto | Datos del producto y advertencia informativa |
+| Métricas como administrador | Totales y desglose por tipo de llamada |
