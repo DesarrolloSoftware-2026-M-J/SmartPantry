@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using SmartPantry.PreferenceAlerts;
 using Volo.Abp.Application.Dtos;
 
 namespace SmartPantry.PantryItems;
@@ -35,4 +37,5 @@ public class PantryItemDto : EntityDto<Guid>
     /// No se guarda: se calcula en cada lectura.
     /// </summary>
     public SmartPantry.PreferenceAlerts.PreferenceAlertDto? PreferenceAlert { get; set; }
+    public List<HouseholdAlertDto> HouseholdAlerts { get; set; } = new();
 }
