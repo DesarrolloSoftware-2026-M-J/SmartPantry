@@ -233,6 +233,20 @@ Las preferencias de ingredientes son texto libre y Open Food Facts devuelve etiq
 - **Pruebas de regresión:** `PreferenceAlertRegressionTests` usa datos reales de Open Food Facts (Nutella, Slendier Rice, Coca-Cola, Prince, Barilla) con el resultado esperado de cada caso.
 - **Limitaciones:** solo traduce lo que está en el diccionario (una etiqueta que no figura, como `en:hazelnut-paste`, se muestra en inglés). Un ingrediente vigilado se compara solo con `ingredients_tags`, no con la lista de alérgenos; para lo importante están los alérgenos de las preferencias.
 
+### Perfiles de hogar (M1)
+
+Permite cargar a las personas de la casa (por ejemplo, alguien sin TACC) con sus propios alérgenos e ingredientes a vigilar, para que las alertas digan a quién afecta cada producto.
+
+- **"Yo" sigue siendo `UserPreference`**: no cambió. `ShowAlerts` sigue siendo uno solo por usuario y rige también para los perfiles.
+- **Entidad `HouseholdMember`** (`OwnerId`, `Name`, `Allergens`, `Ingredients`), tabla `AppHouseholdMembers`. Las listas se guardan como JSON, igual que en `UserPreference`, con la misma normalización (recorte, minúsculas, sin vacíos ni repetidos) y los mismos límites (`UserPreferenceConsts`).
+- **Reglas**: máximo 8 integrantes por usuario, nombre de 1 a 40 caracteres y único por usuario sin distinguir mayúsculas. La unicidad se comprueba en memoria (son 8 como máximo) para que se comporte igual en SQL Server y en las pruebas con SQLite; el índice único `UX_AppHouseholdMembers_OwnerId_Name` es la red de seguridad ante altas simultáneas.
+- **API** (`HouseholdMemberAppService`, `[Authorize]`): `GET/POST /api/app/household-member`, `GET/PUT/DELETE /api/app/household-member/{id}`. Solo opera sobre el usuario actual: un integrante ajeno responde **404**, igual que los ítems de la despensa. Los errores de validación (nombre inválido o repetido, más de 8) responden **400** con el mensaje localizado.
+- **Alertas**: `PantryItemDto.PreferenceAlert` y `ProductLookupResultDto.PreferenceAlert` quedan para "Yo" (compatibilidad con el proxy y las pruebas existentes). Se agrega `HouseholdAlerts`, una lista de `HouseholdAlertDto` (hereda de `PreferenceAlertDto` y suma `ProfileName`).
+- **Cálculo**: `IPreferenceAlertCalculator.GetContextAsync` lee las preferencias y **todos los perfiles en una sola consulta por petición**; `CalculateHousehold` aplica `PreferenceAlertRules.Evaluate` a cada perfil, así que los perfiles heredan el diccionario es↔en. Un perfil que no vigila nada no genera línea. No se guardan alertas: se calculan al abrir.
+- **Textos de las alertas**: ninguno dice "apto". Quien no tiene coincidencias ve "No se encontraron coincidencias en los datos disponibles", y si faltan datos del producto, "no verificable".
+- **Angular**: pantalla `/household` ("Mi hogar": alta, edición y baja, con la misma lista de alérgenos y las sugerencias de ingredientes de Preferencias). `PreferenceAlertComponent` recibe `householdAlerts` y muestra una línea por perfil ("Lucas: contiene Gluten"). En "Mi despensa" (modo compacto) solo se muestran coincidencias y "no verificable".
+- **Limitaciones conocidas**: dos altas simultáneas del mismo nombre o del integrante número 9 pueden pasar el chequeo en memoria y las frena el índice único (una responde error genérico); los perfiles son privados de cada usuario y no se comparten entre cuentas.
+
 ## Métricas de la integración (HU-05)
  
 Pantalla `/metrics` para que un **administrador** consulte el uso de la integración con Open Food Facts. Se alimenta de los registros `ExternalCallLog`.
