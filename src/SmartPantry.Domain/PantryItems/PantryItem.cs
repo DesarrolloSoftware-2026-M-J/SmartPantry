@@ -14,6 +14,12 @@ public class PantryItem : AggregateRoot<Guid>
     public string? Unit { get; private set; }
     public string? Note { get; private set; }
 
+    /// <summary>
+    /// Momento (UTC) en que el ítem pasó a consumido. Null si sigue activo
+    /// o si se consumió antes de que existiera este campo (no se inventa fecha).
+    /// </summary>
+    public DateTime? ConsumedAt { get; private set; }
+
     private PantryItem()
     {
     }
@@ -45,9 +51,52 @@ public class PantryItem : AggregateRoot<Guid>
         ExpirationDate = expirationDate;
     }
 
-    public void MarkAsConsumed()
+    /// <summary>
+    /// Consumo total. Sirve también para ítems sin cantidad.
+    /// </summary>
+    public void MarkAsConsumed(DateTime? consumedAtUtc = null)
     {
         Status = PantryItemStatus.Consumed;
+        ConsumedAt = consumedAtUtc ?? DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// Consumo parcial. Si <paramref name="amount"/> es igual a lo que queda, el ítem pasa
+    /// a consumido; si es menor, se resta y sigue activo; si es mayor, es un error.
+    /// Valida todo antes de asignar (sin estado parcial).
+    /// </summary>
+    public void Consume(decimal amount, DateTime? consumedAtUtc = null)
+    {
+        if (amount <= 0)
+        {
+            throw new BusinessException(SmartPantryDomainErrorCodes.QuantityMustBeGreaterThanZero)
+                .WithData("Quantity", amount);
+        }
+
+        if (Status == PantryItemStatus.Consumed)
+        {
+            throw new BusinessException(SmartPantryDomainErrorCodes.PantryItemAlreadyConsumed);
+        }
+
+        if (!Quantity.HasValue)
+        {
+            throw new BusinessException(SmartPantryDomainErrorCodes.PantryItemQuantityNotTracked);
+        }
+
+        if (amount > Quantity.Value)
+        {
+            throw new BusinessException(SmartPantryDomainErrorCodes.ConsumeAmountExceedsRemaining)
+                .WithData("Amount", amount)
+                .WithData("Remaining", Quantity.Value);
+        }
+
+        if (amount == Quantity.Value)
+        {
+            MarkAsConsumed(consumedAtUtc);
+            return;
+        }
+
+        Quantity -= amount;
     }
 
     public void SetNote(string? note)

@@ -38,4 +38,15 @@ public class PantryItemDto : EntityDto<Guid>
     /// </summary>
     public SmartPantry.PreferenceAlerts.PreferenceAlertDto? PreferenceAlert { get; set; }
     public List<HouseholdAlertDto> HouseholdAlerts { get; set; } = new();
+
+    /// <summary>
+    /// Momento (UTC) del consumo. Null si está activo o se consumió antes de existir este campo.
+    /// </summary>
+    public DateTime? ConsumedAt { get; set; }
+
+    /// <summary>
+    /// Verdadero en el ítem activo con vencimiento más cercano cuando el usuario tiene
+    /// 2 o más lotes activos con fecha del mismo producto (FEFO).
+    /// </summary>
+    public bool UseFirst { get; set; }
 }
