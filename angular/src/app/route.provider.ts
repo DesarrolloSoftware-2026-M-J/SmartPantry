@@ -37,10 +37,17 @@ function configureRoutes() {
       layout: eLayoutType.application,
     },
     {
+      path: '/household',
+      name: '::Menu:Household',
+      iconClass: 'fas fa-users',
+      order: 5,
+      layout: eLayoutType.application,
+    },
+    {
       path: '/metrics',
       name: '::Menu:Metrics',
       iconClass: 'fas fa-chart-bar',
-      order: 5,
+      order: 6,
       layout: eLayoutType.application,
       requiredPolicy: 'SmartPantry.ViewMetrics',
     },
