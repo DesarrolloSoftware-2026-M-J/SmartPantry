@@ -1,9 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
 
 namespace SmartPantry.PreferenceAlerts;
 
@@ -14,14 +11,13 @@ public sealed record PreferenceAlertResult(
 
 public static class PreferenceAlertRules
 {
-    private static readonly Regex LanguagePrefix = new("^[a-z]{2,3}:", RegexOptions.Compiled);
-    private static readonly Regex NonAlphanumeric = new("[^a-z0-9]+", RegexOptions.Compiled);
-
     /// <summary>
     /// Compara lo que trae el producto con lo que la persona vigila.
     /// Devuelve null si la persona no vigila nada (no hay nada que avisar).
     /// Una lista nula o vacía del producto significa "no informado".
     /// Una coincidencia siempre gana; "sin coincidencia" solo si los datos necesarios están.
+    /// Cada ingrediente vigilado se expande con IngredientDictionary (es/en, singular/plural)
+    /// al comparar; lo que no está en el diccionario se compara tal cual.
     /// </summary>
     public static PreferenceAlertResult? Evaluate(
         IEnumerable<string>? productAllergens,
@@ -32,12 +28,14 @@ public static class PreferenceAlertRules
         var allergens = Clean(productAllergens);
         var ingredients = Clean(productIngredients);
         var watchedAllergenList = Clean(watchedAllergens);
-        var watchedIngredientTokens = Clean(watchedIngredients)
-            .Select(Tokenize)
-            .Where(tokens => tokens.Length > 0)
+
+        // Una lista de equivalentes por cada ingrediente vigilado.
+        var watchedIngredientGroups = Clean(watchedIngredients)
+            .Select(value => IngredientDictionary.Expand(value))
+            .Where(group => group.Count > 0)
             .ToList();
 
-        if (watchedAllergenList.Count == 0 && watchedIngredientTokens.Count == 0)
+        if (watchedAllergenList.Count == 0 && watchedIngredientGroups.Count == 0)
         {
             return null;
         }
@@ -50,8 +48,9 @@ public static class PreferenceAlertRules
         var matchedIngredients = ingredients
             .Where(tag =>
             {
-                var tokens = Tokenize(tag);
-                return watchedIngredientTokens.Any(watched => ContainsSequence(tokens, watched));
+                var tokens = IngredientText.Tokenize(tag);
+                return watchedIngredientGroups.Any(group =>
+                    group.Any(watched => ContainsSequence(tokens, watched)));
             })
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -62,41 +61,13 @@ public static class PreferenceAlertRules
         }
 
         var missingAllergens = watchedAllergenList.Count > 0 && allergens.Count == 0;
-        var missingIngredients = watchedIngredientTokens.Count > 0 && ingredients.Count == 0;
+        var missingIngredients = watchedIngredientGroups.Count > 0 && ingredients.Count == 0;
 
         var status = missingAllergens || missingIngredients
             ? PreferenceAlertStatus.NotVerifiable
             : PreferenceAlertStatus.NoMatchFound;
 
         return new PreferenceAlertResult(status, matchedAllergens, matchedIngredients);
-    }
-
-    // "en:Skimmed-Milk-Powder" o "Leche entera" -> ["skimmed", "milk", "powder"] / ["leche", "entera"]
-    private static string[] Tokenize(string value)
-    {
-        var text = RemoveDiacritics(value.Trim().ToLowerInvariant());
-        text = LanguagePrefix.Replace(text, string.Empty);
-        text = NonAlphanumeric.Replace(text, " ").Trim();
-
-        return text.Length == 0
-            ? Array.Empty<string>()
-            : text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-    }
-
-    private static string RemoveDiacritics(string value)
-    {
-        var decomposed = value.Normalize(NormalizationForm.FormD);
-        var builder = new StringBuilder(decomposed.Length);
-
-        foreach (var c in decomposed)
-        {
-            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
-            {
-                builder.Append(c);
-            }
-        }
-
-        return builder.ToString().Normalize(NormalizationForm.FormC);
     }
 
     // Palabras completas y consecutivas: "milk" está en "skimmed milk powder", "nut" no está en "coconut".

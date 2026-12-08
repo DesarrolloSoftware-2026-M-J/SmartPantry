@@ -56,6 +56,7 @@
       <div class="input-group mb-2">
         <input id="newIngredient"
                type="text"
+               list="ingredient-suggestions"
                class="form-control"
                [formControl]="newIngredient"
                [attr.maxlength]="maxItemLength"
@@ -66,7 +67,11 @@
           {{ '::Preferences:Add' | abpLocalization }}
         </button>
       </div>
-
+      <datalist id="ingredient-suggestions">
+        @for (term of ingredientSuggestions; track term) {
+        <option [value]="term"></option>
+        }
+      </datalist>
       @if (ingredientsFull()) {
       <div class="text-danger small mb-2">
         {{ '::Preferences:TooManyIngredients' | abpLocalization }}
