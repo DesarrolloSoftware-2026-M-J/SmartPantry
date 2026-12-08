@@ -162,6 +162,7 @@
     "Footer:DataSource": "Product data: ",
     "Footer:NoMedicalAdvice": "The information is for guidance only and does not replace medical or nutritional advice.",
     "PreferenceAlert:Match": "Contains something you watch",
+    "PreferenceAlert:IngredientLanguage": "en",
     "PreferenceAlert:MatchShort": "Contains what you watch",
     "PreferenceAlert:NotVerifiable": "Not verifiable: the product is missing allergen or ingredient data, so it can't be compared with your preferences.",
     "PreferenceAlert:NotVerifiableShort": "Not verifiable",

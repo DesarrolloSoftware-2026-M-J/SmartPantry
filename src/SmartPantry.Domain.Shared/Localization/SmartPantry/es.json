@@ -197,6 +197,7 @@
     "Footer:DataSource": "Datos de productos: ",
     "Footer:NoMedicalAdvice": "La información es orientativa y no reemplaza el consejo médico ni nutricional.",
     "PreferenceAlert:Match": "Contiene algo que vigilás",
+    "PreferenceAlert:IngredientLanguage": "es",
     "PreferenceAlert:MatchShort": "Contiene lo que vigilás",
     "PreferenceAlert:NotVerifiable": "No verificable: al producto le faltan datos de alérgenos o ingredientes, así que no podemos compararlo con tus preferencias.",
     "PreferenceAlert:NotVerifiableShort": "No verificable",

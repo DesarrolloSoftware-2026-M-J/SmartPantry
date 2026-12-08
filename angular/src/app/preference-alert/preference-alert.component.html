@@ -2,6 +2,7 @@
   @if (a.showAlerts) {
     @let allergens = a.matchedAllergens ?? [];
     @let ingredients = a.matchedIngredients ?? [];
+    @let language = '::PreferenceAlert:IngredientLanguage' | abpLocalization;
 
     @if (a.status === Status.Match) {
       @if (compact()) {
@@ -19,7 +20,7 @@
   </span>
   }
   @for (tag of ingredients; track tag) {
-  <span class="me-1">{{ humanize(tag) }}</span>
+  <span class="me-1">{{ ingredientLabel(tag, language) }}</span>
   }
 </small>
       } @else {
@@ -36,7 +37,7 @@
     </span>
     }
     @for (tag of ingredients; track tag) {
-    <span class="badge bg-danger me-1">{{ humanize(tag) }}</span>
+    <span class="badge bg-danger me-1">{{ ingredientLabel(tag, language) }}</span>
     }
   </div>
 </div>

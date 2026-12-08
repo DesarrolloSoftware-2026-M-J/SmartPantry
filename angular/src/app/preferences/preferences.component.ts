@@ -6,6 +6,7 @@ import { ToasterService } from '@abp/ng.theme.shared';
 import { finalize } from 'rxjs';
 import { UserPreferenceDto, UserPreferenceService } from '../proxy/user-preferences';
 import { ALLERGEN_OPTIONS, MAX_ITEM_LENGTH, MAX_ITEMS_PER_LIST } from './preferences.constants';
+import { INGREDIENT_SUGGESTIONS } from './ingredient-dictionary';
 
 @Component({
   selector: 'app-preferences',
@@ -20,6 +21,7 @@ export class PreferencesComponent implements OnInit {
 
   readonly allergenOptions = ALLERGEN_OPTIONS;
   readonly maxItemLength = MAX_ITEM_LENGTH;
+  readonly ingredientSuggestions = INGREDIENT_SUGGESTIONS;
 
   loading = signal(true);
   error = signal(false);
