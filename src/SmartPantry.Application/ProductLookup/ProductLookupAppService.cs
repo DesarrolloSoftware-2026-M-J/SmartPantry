@@ -52,7 +52,9 @@ public class ProductLookupAppService : SmartPantryAppService, IProductLookupAppS
                 Nova = external.Nova,
                 Source = external.Source,
                 PreferenceAlert = _alertCalculator.Calculate(
-                    alertContext, external.Allergens, external.Ingredients)
+                    alertContext, external.Allergens, external.Ingredients),
+                HouseholdAlerts = _alertCalculator.CalculateHousehold(
+                    alertContext, external.Allergens, external.Ingredients).ToList()
             };
         }
         catch (ExternalCatalogRateLimitException)
