@@ -2,6 +2,10 @@ import type { EntityDto, PagedAndSortedResultRequestDto } from '@abp/ng.core';
 import type { PantryItemStatus } from './pantry-item-status.enum';
 import type { HouseholdAlertDto, PreferenceAlertDto } from '../preference-alerts/models';
 
+export interface ConsumePantryItemDto {
+  amount?: number | null;
+}
+
 export interface CreatePantryItemDto {
   productId: string;
   expirationDate?: string | null;
@@ -27,6 +31,8 @@ export interface PantryItemDto extends EntityDto<string> {
   note?: string | null;
   preferenceAlert?: PreferenceAlertDto | null;
   householdAlerts?: HouseholdAlertDto[];
+  consumedAt?: string | null;
+  useFirst?: boolean;
 }
 
 export interface SetPantryItemNoteDto {
