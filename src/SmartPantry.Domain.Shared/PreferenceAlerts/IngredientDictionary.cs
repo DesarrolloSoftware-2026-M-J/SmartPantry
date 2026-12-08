@@ -109,7 +109,7 @@ public static class IngredientDictionary
         new("aceite de girasol", "sunflower oil"),
         new("aceite de oliva", "olive oil"),
         new("aceite de coco", "coconut oil"),
-        new("aceite de colza|aceite de canola", "rapeseed oil|canola oil"),
+        new("aceite de colza|aceite de canola", "rapeseed oil|canola oil|colza oil"),
         new("aceite vegetal", "vegetable oil|vegetable oils"),
         new("aceite hidrogenado|grasa hidrogenada", "hydrogenated oil|hydrogenated fat|hydrogenated vegetable oil"),
         new("grasa|grasas", "fat|fats"),
