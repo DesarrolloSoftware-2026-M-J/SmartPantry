@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using SmartPantry.PreferenceAlerts;
 
 namespace SmartPantry.ProductLookup;
 
@@ -18,4 +19,5 @@ public class ProductLookupResultDto
     public int? Nova { get; set; }
     public string? Source { get; set; }
     public SmartPantry.PreferenceAlerts.PreferenceAlertDto? PreferenceAlert { get; set; }
+    public List<HouseholdAlertDto> HouseholdAlerts { get; set; } = new();
 }

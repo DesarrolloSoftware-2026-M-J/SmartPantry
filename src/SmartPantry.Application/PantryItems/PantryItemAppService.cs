@@ -169,7 +169,8 @@ public class PantryItemAppService : SmartPantryAppService, IPantryItemAppService
             Note = item.Note,
             DaysUntilExpiration = ExpirationRules.DaysUntilExpiration(item.ExpirationDate, today),
             IsExpiringSoon = ExpirationRules.IsExpiringSoon(item.Status, item.ExpirationDate, today),
-            PreferenceAlert = _alertCalculator.Calculate(alertContext, product.Allergens, product.Ingredients)
+            PreferenceAlert = _alertCalculator.Calculate(alertContext, product.Allergens, product.Ingredients),
+            HouseholdAlerts = _alertCalculator.CalculateHousehold(alertContext, product.Allergens, product.Ingredients).ToList()
         };
     }
 }

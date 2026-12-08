@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using SmartPantry.ExpirationWarnings;
+using SmartPantry.HouseholdMembers;
 using SmartPantry.PantryItems;
 using SmartPantry.Products;
 using SmartPantry.UserPreferences;
@@ -37,6 +38,7 @@ public class SmartPantryDbContext :
     public DbSet<PantryItem> PantryItems { get; set; }
     public DbSet<ExpirationWarning> ExpirationWarnings { get; set; }
     public DbSet<UserPreference> UserPreferences { get; set; }
+    public DbSet<HouseholdMember> HouseholdMembers { get; set; }
     public DbSet<ExternalCallLog> ExternalCallLogs { get; set; }
 
 
@@ -179,7 +181,40 @@ public class SmartPantryDbContext :
                 .IsUnique()
                 .HasDatabaseName($"UX_{SmartPantryConsts.DbTablePrefix}UserPreferences_UserId");
         });
-        
+
+        builder.Entity<HouseholdMember>(b =>
+        {
+            b.ToTable(SmartPantryConsts.DbTablePrefix + "HouseholdMembers", SmartPantryConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.OwnerId).IsRequired();
+            b.Property(x => x.Name)
+                .IsRequired()
+                .HasMaxLength(HouseholdMemberConsts.MaxNameLength);
+
+            var listConverter = new ValueConverter<IReadOnlyList<string>, string>(
+                list => JsonSerializer.Serialize(list, (JsonSerializerOptions?)null),
+                json => JsonSerializer.Deserialize<List<string>>(json, (JsonSerializerOptions?)null) ?? new List<string>());
+
+            var listComparer = new ValueComparer<IReadOnlyList<string>>(
+                (left, right) => left!.SequenceEqual(right!),
+                list => list.Aggregate(0, (hash, item) => HashCode.Combine(hash, item.GetHashCode())),
+                list => list.ToList());
+
+            b.Property(x => x.Allergens)
+                .HasConversion(listConverter, listComparer)
+                .IsRequired();
+
+            b.Property(x => x.Ingredients)
+                .HasConversion(listConverter, listComparer)
+                .IsRequired();
+
+            /* Nombre único por usuario. SQL Server compara sin distinguir mayúsculas,
+               así que "Lucas" y "lucas" cuentan como el mismo nombre. */
+            b.HasIndex(x => new { x.OwnerId, x.Name })
+                .IsUnique()
+                .HasDatabaseName($"UX_{SmartPantryConsts.DbTablePrefix}HouseholdMembers_OwnerId_Name");
+        });
+
         builder.Entity<ExternalCallLog>(b =>
         {
             b.ToTable(SmartPantryConsts.DbTablePrefix + "ExternalCallLogs", SmartPantryConsts.DbSchema);

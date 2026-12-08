@@ -10,4 +10,7 @@ public static class SmartPantryDomainErrorCodes
     public const string ExternalCatalogRateLimited = "SmartPantry:ExternalCatalogRateLimited";
     public const string ExternalCatalogUnavailable = "SmartPantry:ExternalCatalogUnavailable";
     public const string PantryItemNoteTooLong = "SmartPantry:PantryItemNoteTooLong";
+    public const string HouseholdMemberNameInvalid = "SmartPantry:HouseholdMemberNameInvalid";
+    public const string HouseholdMemberNameDuplicated = "SmartPantry:HouseholdMemberNameDuplicated";
+    public const string HouseholdMemberTooMany = "SmartPantry:HouseholdMemberTooMany";
 }
