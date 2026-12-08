@@ -1,8 +1,12 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { LocalizationPipe } from '@abp/ng.core';
 import { ALLERGEN_OPTIONS } from '../preferences/preferences.constants';
 import { toSpanishIngredient } from '../preferences/ingredient-dictionary';
-import { PreferenceAlertDto, PreferenceAlertStatus } from '../proxy/preference-alerts';
+import {
+  HouseholdAlertDto,
+  PreferenceAlertDto,
+  PreferenceAlertStatus,
+} from '../proxy/preference-alerts';
 
 @Component({
   selector: 'app-preference-alert',
@@ -14,6 +18,21 @@ export class PreferenceAlertComponent {
   alert = input<PreferenceAlertDto | null | undefined>(null);
   // Versión compacta (una insignia) para las filas de "Mi despensa".
   compact = input(false);
+  // Alertas por integrante del hogar (una línea por perfil). Vacío si no hay perfiles.
+  householdAlerts = input<HouseholdAlertDto[] | null | undefined>([]);
+
+  private readonly visibleHousehold = computed(() =>
+    (this.householdAlerts() ?? []).filter(a => a.showAlerts),
+  );
+  householdMatches = computed(() =>
+    this.visibleHousehold().filter(a => a.status === PreferenceAlertStatus.Match),
+  );
+  householdNotVerifiable = computed(() =>
+    this.visibleHousehold().filter(a => a.status === PreferenceAlertStatus.NotVerifiable),
+  );
+  householdNoMatch = computed(() =>
+    this.visibleHousehold().filter(a => a.status === PreferenceAlertStatus.NoMatchFound),
+  );
 
   readonly Status = PreferenceAlertStatus;
 

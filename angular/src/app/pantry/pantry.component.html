@@ -134,7 +134,7 @@
               @if (item.note) {
               <small class="d-block text-muted" style="white-space: pre-line">{{ item.note }}</small>
               }
-              <app-preference-alert [alert]="item.preferenceAlert" [compact]="true" />
+              <app-preference-alert [alert]="item.preferenceAlert" [householdAlerts]="item.householdAlerts" [compact]="true" />
             </span>
           </td>
           <td [attr.data-label]="'::Pantry:Brand' | abpLocalization">
