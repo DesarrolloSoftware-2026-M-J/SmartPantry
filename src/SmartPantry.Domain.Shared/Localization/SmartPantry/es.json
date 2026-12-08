@@ -107,7 +107,7 @@
     "Preferences:Allergens": "Alérgenos a vigilar",
     "Preferences:AllergensHelp": "Elegí los alérgenos que querés que la app tenga en cuenta.",
     "Preferences:Ingredients": "Ingredientes a vigilar",
-    "Preferences:IngredientsHelp": "Escribí un ingrediente y presioná Enter o Agregar.",
+    "Preferences:IngredientsHelp": "Escribí un ingrediente en español o en inglés y presioná Enter o Agregar. Te sugerimos términos comunes, pero podés escribir cualquier otro.",
     "Preferences:IngredientPlaceholder": "Ej.: azúcar",
     "Preferences:Add": "Agregar",
     "Preferences:Remove": "Quitar",
