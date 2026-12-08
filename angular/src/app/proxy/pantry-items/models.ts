@@ -1,6 +1,6 @@
 import type { EntityDto, PagedAndSortedResultRequestDto } from '@abp/ng.core';
 import type { PantryItemStatus } from './pantry-item-status.enum';
-import type { PreferenceAlertDto } from '../preference-alerts/models';
+import type { HouseholdAlertDto, PreferenceAlertDto } from '../preference-alerts/models';
 
 export interface CreatePantryItemDto {
   productId: string;
@@ -26,6 +26,7 @@ export interface PantryItemDto extends EntityDto<string> {
   isExpiringSoon?: boolean;
   note?: string | null;
   preferenceAlert?: PreferenceAlertDto | null;
+  householdAlerts?: HouseholdAlertDto[];
 }
 
 export interface SetPantryItemNoteDto {

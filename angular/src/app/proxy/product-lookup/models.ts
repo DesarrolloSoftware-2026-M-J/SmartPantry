@@ -1,5 +1,5 @@
 import type { ProductLookupStatus } from './product-lookup-status.enum';
-import type { PreferenceAlertDto } from '../preference-alerts/models';
+import type { HouseholdAlertDto, PreferenceAlertDto } from '../preference-alerts/models';
 import type { PagedResultRequestDto } from '@abp/ng.core';
 
 export interface BarcodeLookupInputDto {
@@ -19,6 +19,7 @@ export interface ProductLookupResultDto {
   nova?: number | null;
   source?: string | null;
   preferenceAlert?: PreferenceAlertDto | null;
+  householdAlerts?: HouseholdAlertDto[];
 }
 
 export interface ProductSearchInputDto extends PagedResultRequestDto {
