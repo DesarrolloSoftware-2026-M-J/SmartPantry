@@ -214,4 +214,50 @@ describe('PreferencesComponent', () => {
 
     expect(toaster.error).toHaveBeenCalledWith('::Preferences:SaveError');
   });
+
+  describe('sugerencias de ingredientes', () => {
+    it('el campo de ingrediente está enlazado a la lista de sugerencias', () => {
+      service.get.mockReturnValue(of(makePreferences()));
+      render();
+
+      const input = html().querySelector('#newIngredient') as HTMLInputElement;
+      expect(input.getAttribute('list')).toBe('ingredient-suggestions');
+      expect(html().querySelector('datalist#ingredient-suggestions')).not.toBeNull();
+    });
+
+    it('ofrece los términos del diccionario en español y en inglés', () => {
+      service.get.mockReturnValue(of(makePreferences()));
+      render();
+
+      const values = Array.from(
+        html().querySelectorAll('#ingredient-suggestions option'),
+      ).map(option => (option as HTMLOptionElement).value);
+
+      expect(values.length).toBeGreaterThanOrEqual(100);
+      expect(values).toContain('leche');
+      expect(values).toContain('milk');
+      expect(values).toContain('maní');
+      expect(new Set(values).size).toBe(values.length);
+    });
+
+    it('el texto libre sigue permitido: se puede agregar algo que no está en las sugerencias', () => {
+      service.get.mockReturnValue(of(makePreferences()));
+      render();
+
+      component.newIngredient.setValue('Jengibre');
+      component.addIngredient();
+
+      expect(component.form.controls.ingredients.value).toEqual(['jengibre']);
+    });
+
+    it('un término sugerido se agrega como cualquier otro', () => {
+      service.get.mockReturnValue(of(makePreferences()));
+      render();
+
+      component.newIngredient.setValue('Maní');
+      component.addIngredient();
+
+      expect(component.form.controls.ingredients.value).toEqual(['maní']);
+    });
+  });
 });
