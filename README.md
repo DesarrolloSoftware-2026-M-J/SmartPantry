@@ -219,6 +219,20 @@ Al abrir un producto, al guardarlo o agregarlo, y al listar la despensa, la app 
 - **Privacidad:** se usan solo las preferencias del usuario actual (`PreferenceAlertCalculator`). No participan las notas.
 - **Dónde se calcula:** `PantryItemDto.PreferenceAlert` (despensa, guardar y agregar) y `ProductLookupResultDto.PreferenceAlert` (detalle). El campo `ShowAlerts` viaja en la alerta: Angular oculta la alerta si está desactivado, pero el aviso de no consejo médico se muestra siempre.
  
+#### Diccionario es↔en de ingredientes
+
+Las preferencias de ingredientes son texto libre y Open Food Facts devuelve etiquetas en inglés (`en:milk`, `en:peanuts`, muchas en plural). Para que escribir `leche` o `maní` coincida con ellas, la regla usa un diccionario estático.
+
+- **Dónde vive:** `IngredientDictionary` en `Domain.Shared/PreferenceAlerts/`. Unos 140 conceptos comunes, cada uno con sus formas en español e inglés, singular y plural (por ejemplo `maní|manís|cacahuate` ↔ `peanut|peanuts`).
+- **Cuándo se aplica:** al comparar, no al guardar. `PreferenceAlertRules` expande cada preferencia a sus equivalentes. Lo que la persona guardó no se modifica, así que mejorar el diccionario corrige retroactivamente las alertas.
+- **Fuera del diccionario:** un ingrediente que no está se compara como antes (por palabras completas y consecutivas). La preferencia original se conserva siempre. `nut` sigue sin coincidir con `coconut`.
+- **Mostrar en español:** `IngredientDictionary.ToSpanish` devuelve el nombre en español de una etiqueta (`en:added-sugar` → `azúcar añadido`). En Angular, con la interfaz en español, las alertas muestran los coincidentes en español; en inglés se muestran como antes.
+- **Angular:** `/preferences` ofrece sugerencias (datalist) con los términos en español e inglés; el texto libre sigue permitido. La lista de Angular (`ingredient-dictionary.data.ts`) **se genera** desde el C# con `scripts/generate-ingredient-dictionary.ps1`; no se edita a mano.
+- **Sin cambios de contrato ni migración:** `PreferenceAlertDto` y las tablas no cambian.
+- **Cómo agregar un término:** sumar una línea `new("español|plural", "english|plural")` en `IngredientDictionary.cs`, correr el script y los tests. Una prueba de ida y vuelta falla si una forma queda duplicada entre dos conceptos.
+- **Pruebas de regresión:** `PreferenceAlertRegressionTests` usa datos reales de Open Food Facts (Nutella, Slendier Rice, Coca-Cola, Prince, Barilla) con el resultado esperado de cada caso.
+- **Limitaciones:** solo traduce lo que está en el diccionario (una etiqueta que no figura, como `en:hazelnut-paste`, se muestra en inglés). Un ingrediente vigilado se compara solo con `ingredients_tags`, no con la lista de alérgenos; para lo importante están los alérgenos de las preferencias.
+
 ## Métricas de la integración (HU-05)
  
 Pantalla `/metrics` para que un **administrador** consulte el uso de la integración con Open Food Facts. Se alimenta de los registros `ExternalCallLog`.
