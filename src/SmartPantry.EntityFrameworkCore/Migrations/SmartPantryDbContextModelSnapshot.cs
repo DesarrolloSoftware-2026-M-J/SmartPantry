@@ -153,6 +153,9 @@ namespace SmartPantry.Migrations
                         .HasColumnType("nvarchar(40)")
                         .HasColumnName("ConcurrencyStamp");
 
+                    b.Property<DateTime?>("ConsumedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateOnly?>("ExpirationDate")
                         .HasColumnType("date");
 
