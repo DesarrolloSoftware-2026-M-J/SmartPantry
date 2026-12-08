@@ -4,11 +4,14 @@ import { LocalizationPipe } from '@abp/ng.core';
 import { PreferenceAlertDto, PreferenceAlertStatus } from '../proxy/preference-alerts';
 import { PreferenceAlertComponent } from './preference-alert.component';
 
-// Devuelve la clave tal cual, así no depende del backend.
+// En la app real el idioma lo da el texto PreferenceAlert:IngredientLanguage ("es" o "en").
+let fakeLanguage = 'en';
+
+// Devuelve la clave tal cual (así no depende del backend), salvo la del idioma de ingredientes.
 @Pipe({ name: 'abpLocalization', standalone: true })
 class FakeLocalizationPipe implements PipeTransform {
   transform(value: unknown, ..._args: unknown[]): string {
-    return String(value);
+    return value === '::PreferenceAlert:IngredientLanguage' ? fakeLanguage : String(value);
   }
 }
 
@@ -24,6 +27,7 @@ describe('PreferenceAlertComponent', () => {
   let fixture: ComponentFixture<PreferenceAlertComponent>;
 
   beforeEach(() => {
+    fakeLanguage = 'en';
     TestBed.configureTestingModule({ imports: [PreferenceAlertComponent] });
     TestBed.overrideComponent(PreferenceAlertComponent, {
       remove: { imports: [LocalizationPipe] },
@@ -85,5 +89,58 @@ describe('PreferenceAlertComponent', () => {
 
     render(makeAlert({ status: PreferenceAlertStatus.NotVerifiable, matchedAllergens: [] }), true);
     expect(html().querySelector('.badge.bg-warning.preference-alert')).not.toBeNull();
+  });
+
+  describe('ingredientes coincidentes según el idioma', () => {
+    const sugar = () =>
+      makeAlert({ matchedAllergens: [], matchedIngredients: ['en:sugar', 'en:added-sugar'] });
+
+    it('con la interfaz en español los muestra en español', () => {
+      fakeLanguage = 'es';
+      render(sugar());
+
+      expect(text()).toContain('Azúcar añadido');
+      expect(text()).toContain('Azúcar');
+      expect(text()).not.toContain('Added sugar');
+    });
+
+    it('con la interfaz en inglés los deja como antes', () => {
+      fakeLanguage = 'en';
+      render(sugar());
+
+      expect(text()).toContain('Added sugar');
+      expect(text()).not.toContain('Azúcar');
+    });
+
+    it('en español, lo que no está en el diccionario se muestra como antes', () => {
+      fakeLanguage = 'es';
+      render(makeAlert({ matchedAllergens: [], matchedIngredients: ['en:hazelnut-paste'] }));
+
+      expect(text()).toContain('Hazelnut paste');
+    });
+
+    it('en español traduce las etiquetas compuestas que sí están en el diccionario', () => {
+      fakeLanguage = 'es';
+      render(makeAlert({ matchedAllergens: [], matchedIngredients: ['en:skimmed-milk-powder'] }));
+
+      expect(text()).toContain('Leche en polvo');
+      expect(text()).not.toContain('Skimmed milk powder');
+    });
+
+    it('también traduce en el modo compacto', () => {
+      fakeLanguage = 'es';
+      render(makeAlert({ matchedAllergens: [], matchedIngredients: ['en:sugar'] }), true);
+
+      expect(text()).toContain('Azúcar');
+    });
+
+    it('ingredientLabel traduce solo en español y respeta la etiqueta desconocida', () => {
+      render(makeAlert());
+      const component = fixture.componentInstance;
+
+      expect(component.ingredientLabel('en:milk', 'es')).toBe('Leche');
+      expect(component.ingredientLabel('en:milk', 'en')).toBe('Milk');
+      expect(component.ingredientLabel('en:ginger', 'es')).toBe('Ginger');
+    });
   });
 });
