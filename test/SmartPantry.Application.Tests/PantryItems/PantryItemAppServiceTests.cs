@@ -414,4 +414,288 @@ public abstract class PantryItemAppServiceTests<TModule> : SmartPantryApplicatio
 
         (await _pantryItemAppService.GetAsync(item.Id)).Note.ShouldBe("Privada");
     }
+
+    // ===== M4: consumo parcial =====
+
+    private async Task<PantryItemDto> CreateItemAsync(
+        Guid productId, decimal? quantity = null, string? unit = null, DateOnly? expiration = null)
+    {
+        return await _pantryItemAppService.CreateAsync(new CreatePantryItemDto
+        {
+            ProductId = productId,
+            Quantity = quantity,
+            Unit = unit,
+            ExpirationDate = expiration
+        });
+    }
+
+    [Fact]
+    public async Task Should_Consume_Partially_And_Keep_Item_Active()
+    {
+        var product = await CreateSampleProductAsync("7790030");
+        var item = await CreateItemAsync(product.Id, 500m, "g");
+
+        var result = await _pantryItemAppService.ConsumeAsync(item.Id, new ConsumePantryItemDto { Amount = 200m });
+
+        result.Quantity.ShouldBe(300m);
+        result.Status.ShouldBe(PantryItemStatus.Active);
+        result.ConsumedAt.ShouldBeNull();
+
+        var fetched = await _pantryItemAppService.GetAsync(item.Id);
+        fetched.Quantity.ShouldBe(300m);
+        fetched.Status.ShouldBe(PantryItemStatus.Active);
+    }
+
+    [Fact]
+    public async Task Should_Mark_As_Consumed_With_Date_When_Consuming_Exactly_What_Is_Left()
+    {
+        var product = await CreateSampleProductAsync("7790031");
+        var item = await CreateItemAsync(product.Id, 500m, "g");
+
+        var result = await _pantryItemAppService.ConsumeAsync(item.Id, new ConsumePantryItemDto { Amount = 500m });
+
+        result.Status.ShouldBe(PantryItemStatus.Consumed);
+        result.ConsumedAt.ShouldNotBeNull();
+
+        var fetched = await _pantryItemAppService.GetAsync(item.Id);
+        fetched.Status.ShouldBe(PantryItemStatus.Consumed);
+        fetched.ConsumedAt.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Should_Reject_Consuming_More_Than_Remaining_And_Keep_Quantity()
+    {
+        var product = await CreateSampleProductAsync("7790032");
+        var item = await CreateItemAsync(product.Id, 500m, "g");
+
+        var ex = await Assert.ThrowsAsync<BusinessException>(async () =>
+        {
+            await _pantryItemAppService.ConsumeAsync(item.Id, new ConsumePantryItemDto { Amount = 600m });
+        });
+
+        ex.Code.ShouldBe(SmartPantryDomainErrorCodes.ConsumeAmountExceedsRemaining);
+
+        var fetched = await _pantryItemAppService.GetAsync(item.Id);
+        fetched.Quantity.ShouldBe(500m);
+        fetched.Status.ShouldBe(PantryItemStatus.Active);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-3)]
+    public async Task Should_Reject_Zero_Or_Negative_Consume_Amount(int amount)
+    {
+        var product = await CreateSampleProductAsync("7790033");
+        var item = await CreateItemAsync(product.Id, 500m, "g");
+
+        var ex = await Assert.ThrowsAsync<BusinessException>(async () =>
+        {
+            await _pantryItemAppService.ConsumeAsync(item.Id, new ConsumePantryItemDto { Amount = amount });
+        });
+
+        ex.Code.ShouldBe(SmartPantryDomainErrorCodes.QuantityMustBeGreaterThanZero);
+        (await _pantryItemAppService.GetAsync(item.Id)).Quantity.ShouldBe(500m);
+    }
+
+    [Fact]
+    public async Task Should_Consume_In_Full_When_Amount_Is_Null()
+    {
+        var product = await CreateSampleProductAsync("7790034");
+        var item = await CreateItemAsync(product.Id, 500m, "g");
+
+        var result = await _pantryItemAppService.ConsumeAsync(item.Id, new ConsumePantryItemDto { Amount = null });
+
+        result.Status.ShouldBe(PantryItemStatus.Consumed);
+        result.ConsumedAt.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Item_Without_Quantity_Only_Allows_Full_Consumption()
+    {
+        var product = await CreateSampleProductAsync("7790035");
+        var item = await CreateItemAsync(product.Id);
+
+        var ex = await Assert.ThrowsAsync<BusinessException>(async () =>
+        {
+            await _pantryItemAppService.ConsumeAsync(item.Id, new ConsumePantryItemDto { Amount = 1m });
+        });
+        ex.Code.ShouldBe(SmartPantryDomainErrorCodes.PantryItemQuantityNotTracked);
+        (await _pantryItemAppService.GetAsync(item.Id)).Status.ShouldBe(PantryItemStatus.Active);
+
+        var result = await _pantryItemAppService.ConsumeAsync(item.Id, new ConsumePantryItemDto());
+        result.Status.ShouldBe(PantryItemStatus.Consumed);
+        result.ConsumedAt.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Should_Not_Consume_An_Already_Consumed_Item()
+    {
+        var product = await CreateSampleProductAsync("7790036");
+        var item = await CreateItemAsync(product.Id, 500m, "g");
+        var first = await _pantryItemAppService.ConsumeAsync(item.Id, new ConsumePantryItemDto());
+
+        var withAmount = await Assert.ThrowsAsync<BusinessException>(async () =>
+        {
+            await _pantryItemAppService.ConsumeAsync(item.Id, new ConsumePantryItemDto { Amount = 100m });
+        });
+        withAmount.Code.ShouldBe(SmartPantryDomainErrorCodes.PantryItemAlreadyConsumed);
+
+        var total = await Assert.ThrowsAsync<BusinessException>(async () =>
+        {
+            await _pantryItemAppService.ConsumeAsync(item.Id, new ConsumePantryItemDto());
+        });
+        total.Code.ShouldBe(SmartPantryDomainErrorCodes.PantryItemAlreadyConsumed);
+
+        (await _pantryItemAppService.GetAsync(item.Id)).ConsumedAt.ShouldBe(first.ConsumedAt);
+    }
+
+    [Fact]
+    public async Task MarkAsConsumed_Also_Sets_ConsumedAt()
+    {
+        var product = await CreateSampleProductAsync("7790037");
+        var item = await CreateItemAsync(product.Id, 2m, "kg");
+
+        var result = await _pantryItemAppService.MarkAsConsumedAsync(item.Id);
+
+        result.Status.ShouldBe(PantryItemStatus.Consumed);
+        result.ConsumedAt.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Should_Not_Allow_Another_User_To_Consume_My_Item()
+    {
+        var product = await CreateSampleProductAsync("7790038");
+        var item = await CreateItemAsync(product.Id, 500m, "g");
+
+        using (ChangeToOtherUser())
+        {
+            await Assert.ThrowsAsync<EntityNotFoundException>(async () =>
+            {
+                await _pantryItemAppService.ConsumeAsync(item.Id, new ConsumePantryItemDto { Amount = 100m });
+            });
+
+            await Assert.ThrowsAsync<EntityNotFoundException>(async () =>
+            {
+                await _pantryItemAppService.ConsumeAsync(item.Id, new ConsumePantryItemDto());
+            });
+        }
+
+        var fetched = await _pantryItemAppService.GetAsync(item.Id);
+        fetched.Quantity.ShouldBe(500m);
+        fetched.Status.ShouldBe(PantryItemStatus.Active);
+    }
+
+    // ===== M4: FEFO (UseFirst) =====
+
+    [Fact]
+    public async Task Single_Batch_Has_No_UseFirst()
+    {
+        var product = await CreateSampleProductAsync("7790040");
+        var today = ExpirationRules.TodayUtc();
+
+        var item = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(10));
+
+        item.UseFirst.ShouldBeFalse();
+        (await _pantryItemAppService.GetAsync(item.Id)).UseFirst.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Two_Batches_Mark_The_One_That_Expires_First()
+    {
+        var product = await CreateSampleProductAsync("7790041");
+        var today = ExpirationRules.TodayUtc();
+
+        var later = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(30));
+        var sooner = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(10));
+
+        (await _pantryItemAppService.GetAsync(sooner.Id)).UseFirst.ShouldBeTrue();
+        (await _pantryItemAppService.GetAsync(later.Id)).UseFirst.ShouldBeFalse();
+
+        var list = await _pantryItemAppService.GetListAsync(new GetPantryItemListDto());
+        list.Items.Single(x => x.Id == sooner.Id).UseFirst.ShouldBeTrue();
+        list.Items.Single(x => x.Id == later.Id).UseFirst.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Three_Batches_Mark_Only_The_Earliest()
+    {
+        var product = await CreateSampleProductAsync("7790042");
+        var today = ExpirationRules.TodayUtc();
+
+        var b = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(20));
+        var a = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(5));
+        var c = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(40));
+
+        (await _pantryItemAppService.GetAsync(a.Id)).UseFirst.ShouldBeTrue();
+        (await _pantryItemAppService.GetAsync(b.Id)).UseFirst.ShouldBeFalse();
+        (await _pantryItemAppService.GetAsync(c.Id)).UseFirst.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Batch_Without_Date_Does_Not_Enter_Fefo()
+    {
+        var product = await CreateSampleProductAsync("7790043");
+        var today = ExpirationRules.TodayUtc();
+
+        var dated = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(10));
+        var undated = await CreateItemAsync(product.Id, 1m, "u");
+
+        (await _pantryItemAppService.GetAsync(dated.Id)).UseFirst.ShouldBeFalse();
+        (await _pantryItemAppService.GetAsync(undated.Id)).UseFirst.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Consumed_Batch_Has_No_UseFirst_And_Mark_Moves_To_Next()
+    {
+        var product = await CreateSampleProductAsync("7790044");
+        var today = ExpirationRules.TodayUtc();
+
+        var first = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(5));
+        var second = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(15));
+        var third = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(25));
+
+        (await _pantryItemAppService.GetAsync(first.Id)).UseFirst.ShouldBeTrue();
+
+        var consumed = await _pantryItemAppService.ConsumeAsync(first.Id, new ConsumePantryItemDto());
+        consumed.UseFirst.ShouldBeFalse();
+
+        (await _pantryItemAppService.GetAsync(second.Id)).UseFirst.ShouldBeTrue();
+        (await _pantryItemAppService.GetAsync(third.Id)).UseFirst.ShouldBeFalse();
+
+        // Con un solo lote activo que queda, ya no hay nada que priorizar.
+        await _pantryItemAppService.ConsumeAsync(second.Id, new ConsumePantryItemDto());
+        (await _pantryItemAppService.GetAsync(third.Id)).UseFirst.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Partial_Consume_Keeps_UseFirst_On_The_Same_Batch()
+    {
+        var product = await CreateSampleProductAsync("7790045");
+        var today = ExpirationRules.TodayUtc();
+
+        var sooner = await CreateItemAsync(product.Id, 500m, "g", today.AddDays(5));
+        await CreateItemAsync(product.Id, 500m, "g", today.AddDays(20));
+
+        var result = await _pantryItemAppService.ConsumeAsync(sooner.Id, new ConsumePantryItemDto { Amount = 200m });
+
+        result.Quantity.ShouldBe(300m);
+        result.UseFirst.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Another_Users_Batches_Do_Not_Count_For_Fefo()
+    {
+        var product = await CreateSampleProductAsync("7790046");
+        var today = ExpirationRules.TodayUtc();
+
+        var mine = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(30));
+
+        using (ChangeToOtherUser())
+        {
+            var theirs = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(2));
+            theirs.UseFirst.ShouldBeFalse();
+        }
+
+        (await _pantryItemAppService.GetAsync(mine.Id)).UseFirst.ShouldBeFalse();
+    }
 }
