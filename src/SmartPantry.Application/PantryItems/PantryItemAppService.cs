@@ -56,7 +56,7 @@ public class PantryItemAppService : SmartPantryAppService, IPantryItemAppService
         var resultList = await AsyncExecuter.ToListAsync(query);
 
         // "Hoy", las preferencias y los lotes FEFO se resuelven una sola vez por petición, no por ítem.
-        var today = ExpirationRules.TodayUtc();
+        var today = ExpirationRules.Today();
         var alertContext = await _alertCalculator.GetContextAsync();
         var useFirstIds = await GetUseFirstIdsAsync(currentUserId);
         var dtos = resultList
@@ -193,7 +193,7 @@ public class PantryItemAppService : SmartPantryAppService, IPantryItemAppService
     {
         var alertContext = await _alertCalculator.GetContextAsync();
         var useFirstIds = await GetUseFirstIdsAsync(item.OwnerId);
-        return MapToDto(item, product, ExpirationRules.TodayUtc(), alertContext, useFirstIds);
+        return MapToDto(item, product, ExpirationRules.Today(), alertContext, useFirstIds);
     }
 
     private PantryItemDto MapToDto(

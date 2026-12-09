@@ -10,8 +10,9 @@ namespace SmartPantry.ExpirationWarnings;
 /// </summary>
 public static class ExpirationRules
 {
-    /// <summary>"Hoy" en UTC, el mismo criterio que usa el worker.</summary>
-    public static DateOnly TodayUtc() => DateOnly.FromDateTime(DateTime.UtcNow);
+    public static readonly TimeSpan LocalUtcOffset = TimeSpan.FromHours(-3);
+    public static DateOnly Today() => TodayAt(DateTime.UtcNow);
+    public static DateOnly TodayAt(DateTime utcNow) => DateOnly.FromDateTime(utcNow.Add(LocalUtcOffset));
 
     /// <summary>
     /// Días desde hoy hasta el vencimiento: 0 = vence hoy, negativo = ya vencido.
