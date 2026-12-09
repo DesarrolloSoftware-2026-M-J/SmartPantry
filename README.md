@@ -154,7 +154,7 @@ Se usa `ListService` de ABP para el listado: maneja la paginación, vuelve a ped
  
 ### Criterio de fechas
  
-El vencimiento es una fecha sin hora (`DateOnly`) y no tiene zona horaria. Se muestra con el formato regional de la aplicación (`date: 'shortDate'`), sin conversión de zona horaria. El worker de avisos calcula "hoy" en **UTC** y corre cada hora, por lo que un cambio de fecha o estado se refleja en los avisos en la siguiente corrida.
+El vencimiento es una fecha sin hora (`DateOnly`) y no tiene zona horaria. Se muestra con el formato regional de la aplicación (`date: 'shortDate'`), sin conversión de zona horaria. El "hoy" del sistema es la fecha de **Argentina (UTC-3)** y se calcula en un único lugar, `ExpirationRules.Today()`. El worker de avisos corre cada hora y usa ese mismo criterio, por lo que un cambio de fecha o estado se refleja en los avisos en la siguiente corrida.
  
 ### Manejo de errores
  
@@ -176,8 +176,9 @@ Un ítem se considera **próximo a vencer** cuando está **activo**, tiene fecha
 - **Incluye** los que vencen hoy, el día límite (hoy + 3) y los **ya vencidos**.
 - **No se destacan** los consumidos ni los que no tienen fecha (no se inventa ninguna).
 - **Dónde se calcula:** en el backend, con la regla pura `ExpirationRules` (`Domain.Shared`), la misma que usa el worker. `PantryItemDto` expone `DaysUntilExpiration` (0 = vence hoy, negativo = vencido, `null` = sin fecha) e `IsExpiringSoon`. Angular solo muestra la insignia.
-- **Criterio de "hoy":** `DateOnly` en **UTC**. Como Argentina está en UTC-3, desde las 21:00 locales "hoy" ya es el día siguiente para el sistema.
+- **Criterio de "hoy":** `DateOnly` en hora de **Argentina (UTC-3)**, calculado por `ExpirationRules.Today()`. Así, a las 22:00 locales un producto que vence ese día sigue figurando como "Vence hoy" y no como "Vencido".
 - **En pantalla:** insignia roja "Vencido" y amarilla ("Vence hoy", "Vence mañana" o "Vence en N días").
+- **Limitación conocida:** la zona es fija (Argentina, UTC-3, sin horario de verano desde 2009), no se configura por usuario. Si la aplicación se usara desde otras zonas, habría que guardar la zona de cada usuario.
  
 ## Notas privadas (RF-14)
  
@@ -206,7 +207,7 @@ Permite registrar que se usó solo una parte de un ítem y ayuda a gastar primer
   - Ítem ya consumido: error (`PantryItemAlreadyConsumed`).
 - Los cuatro errores responden **400** con mensaje localizado (por defecto ABP devolvería 403 para un `BusinessException`). Un ítem ajeno responde **404**, como el resto de las acciones.
 - `ConsumedAt` es la fecha UTC del consumo total (columna `datetime2` nula, migración `Added_PantryItem_ConsumedAt`). Los ítems consumidos **antes** de este cambio quedan con `ConsumedAt` nulo: no se inventa una fecha.
-- El dominio recibe la fecha por parámetro (opcional, por defecto `DateTime.UtcNow`) y no usa `IClock`, por el mismo motivo que `ExpirationRules`: el criterio es UTC.
+- El dominio recibe la fecha por parámetro (opcional, por defecto `DateTime.UtcNow`) y no usa `IClock`: `ConsumedAt` es un instante en UTC, mientras que el "hoy" de los vencimientos es la fecha de Argentina (`ExpirationRules`).
 - El worker de vencimientos no cambia: sigue siendo idempotente porque consumir parcialmente no modifica la fecha de vencimiento.
 
 **FEFO (usar primero lo que vence antes)**
