@@ -132,6 +132,7 @@ public class SmartPantryDbContext :
             b.Property(x => x.Unit).HasMaxLength(32);
             b.Property(x => x.Unit).HasMaxLength(32);
             b.Property(x => x.Note).HasMaxLength(PantryItemConsts.MaxNoteLength);
+            b.Property(x => x.ConsumedAt);
         });
 
         builder.Entity<ExpirationWarning>(b =>

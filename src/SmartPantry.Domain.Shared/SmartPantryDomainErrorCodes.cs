@@ -13,4 +13,7 @@ public static class SmartPantryDomainErrorCodes
     public const string HouseholdMemberNameInvalid = "SmartPantry:HouseholdMemberNameInvalid";
     public const string HouseholdMemberNameDuplicated = "SmartPantry:HouseholdMemberNameDuplicated";
     public const string HouseholdMemberTooMany = "SmartPantry:HouseholdMemberTooMany";
+    public const string PantryItemAlreadyConsumed = "SmartPantry:PantryItemAlreadyConsumed";
+    public const string PantryItemQuantityNotTracked = "SmartPantry:PantryItemQuantityNotTracked";
+    public const string ConsumeAmountExceedsRemaining = "SmartPantry:ConsumeAmountExceedsRemaining";
 }

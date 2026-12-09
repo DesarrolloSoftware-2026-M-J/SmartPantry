@@ -189,6 +189,45 @@ Un ítem se considera **próximo a vencer** cuando está **activo**, tiene fecha
 - **Privacidad:** la nota solo viaja en el DTO de su dueño. Un ítem ajeno responde 404, también para un administrador.
 - **Errores:** nota demasiado larga responde 400 con mensaje localizado.
 - **Pantalla:** botón "Nota" en cada ítem, con panel de edición y contador. La nota se muestra debajo del nombre del producto.
+
+### Consumo parcial y FEFO (M4)
+
+Permite registrar que se usó solo una parte de un ítem y ayuda a gastar primero el lote que vence antes.
+
+**Consumo parcial**
+
+- Endpoint: `POST /api/app/pantry-item/{id}/consume` con `{ "amount": 200 }`. Con `amount` nulo o ausente se consume el ítem completo (también sirve para ítems sin cantidad). `MarkAsConsumedAsync` sigue existiendo.
+- La regla vive en el dominio (`PantryItem.Consume`), que valida todo antes de asignar (sin estado parcial):
+  - `amount` menor que lo que queda: resta y el ítem sigue activo.
+  - `amount` igual a lo que queda: pasa a consumido y se guarda `ConsumedAt`.
+  - `amount` mayor que lo que queda: error (`ConsumeAmountExceedsRemaining`). Se rechaza en vez de consumir todo, porque casi siempre es un error de tipeo y descontar de más falsearía el historial.
+  - `amount` cero o negativo: error (`QuantityMustBeGreaterThanZero`).
+  - Ítem sin cantidad: el consumo parcial da error (`PantryItemQuantityNotTracked`); solo se consume completo.
+  - Ítem ya consumido: error (`PantryItemAlreadyConsumed`).
+- Los cuatro errores responden **400** con mensaje localizado (por defecto ABP devolvería 403 para un `BusinessException`). Un ítem ajeno responde **404**, como el resto de las acciones.
+- `ConsumedAt` es la fecha UTC del consumo total (columna `datetime2` nula, migración `Added_PantryItem_ConsumedAt`). Los ítems consumidos **antes** de este cambio quedan con `ConsumedAt` nulo: no se inventa una fecha.
+- El dominio recibe la fecha por parámetro (opcional, por defecto `DateTime.UtcNow`) y no usa `IClock`, por el mismo motivo que `ExpirationRules`: el criterio es UTC.
+- El worker de vencimientos no cambia: sigue siendo idempotente porque consumir parcialmente no modifica la fecha de vencimiento.
+
+**FEFO (usar primero lo que vence antes)**
+
+- `PantryItemDto.UseFirst` es verdadero en el ítem activo con vencimiento más cercano cuando el usuario tiene **2 o más lotes activos con fecha del mismo producto**. Los lotes sin fecha no entran, los consumidos tampoco, y los ya vencidos sí cuentan (van primero).
+- La regla es pura y está en `FefoRules.UseFirstIds` (`Domain.Shared`). Ante igual fecha desempata por `Id`, para que el resultado sea estable.
+- Se calcula **sobre todos los ítems activos del usuario, no solo la página**, con una sola consulta por petición (proyección de `Id`, `ProductId` y `ExpirationDate`) y sin tocar los de otros usuarios.
+- Es informativo: no cambia el orden de la lista ni el estado de las alertas.
+
+**Pantalla "Mi despensa"**
+
+- Un único botón **Consumir** reemplaza a "Marcar consumido". Abre un panel con la cantidad precargada con todo lo que queda, de modo que consumir todo es un clic. Valida que sea mayor que cero y no supere lo que queda.
+- Un ítem sin cantidad no muestra el campo: se consume completo.
+- Si la cantidad coincide con lo que queda, se envía `amount: null`.
+- Insignia **"Usá este primero"** (con ícono, para no depender solo del color) en el lote que corresponde.
+- Los errores se manejan con `skipHandleError`: 404 avisa y recarga; 400 muestra el mensaje del servidor y conserva lo escrito.
+
+**Limitaciones**
+
+- Las claves de texto del antiguo "Marcar consumido" (`MarkAsConsumed`, `ConfirmConsume*`, `MarkedAsConsumed`) quedaron sin uso; se limpian en la revisión global.
+- `UseFirst` no distingue unidades: dos lotes del mismo producto se comparan solo por fecha.
  
 ## Preferencias del usuario (RF-03)
  

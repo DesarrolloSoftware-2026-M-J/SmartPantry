@@ -33,6 +33,10 @@ public class SmartPantryHttpApiModule : AbpModule
             options.Map(SmartPantryDomainErrorCodes.HouseholdMemberNameInvalid, HttpStatusCode.BadRequest);
             options.Map(SmartPantryDomainErrorCodes.HouseholdMemberNameDuplicated, HttpStatusCode.BadRequest);
             options.Map(SmartPantryDomainErrorCodes.HouseholdMemberTooMany, HttpStatusCode.BadRequest);
+            options.Map(SmartPantryDomainErrorCodes.QuantityMustBeGreaterThanZero, HttpStatusCode.BadRequest);
+            options.Map(SmartPantryDomainErrorCodes.PantryItemAlreadyConsumed, HttpStatusCode.BadRequest);
+            options.Map(SmartPantryDomainErrorCodes.PantryItemQuantityNotTracked, HttpStatusCode.BadRequest);
+            options.Map(SmartPantryDomainErrorCodes.ConsumeAmountExceedsRemaining, HttpStatusCode.BadRequest);
         });
     }
 
