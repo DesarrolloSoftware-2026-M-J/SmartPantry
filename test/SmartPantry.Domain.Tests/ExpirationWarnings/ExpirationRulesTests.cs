@@ -56,4 +56,42 @@ public class ExpirationRulesTests
     {
         ExpirationRules.IsExpiringSoon(PantryItemStatus.Active, null, Today).ShouldBeFalse();
     }
+
+    [Theory]
+    [InlineData(2026, 12, 9, 0, 0, 2026, 12, 8)]
+    [InlineData(2026, 12, 9, 2, 59, 2026, 12, 8)]
+    [InlineData(2026, 12, 9, 3, 0, 2026, 12, 9)]
+    [InlineData(2026, 12, 8, 23, 59, 2026, 12, 8)]
+    [InlineData(2027, 1, 1, 2, 59, 2026, 12, 31)]
+    [InlineData(2027, 1, 1, 3, 0, 2027, 1, 1)]
+    public void TodayAt_Should_Use_The_Argentina_Date(
+    int year, int month, int day, int hour, int minute,
+    int expectedYear, int expectedMonth, int expectedDay)
+    {
+        var utcNow = new DateTime(year, month, day, hour, minute, 0, DateTimeKind.Utc);
+
+        ExpirationRules.TodayAt(utcNow).ShouldBe(new DateOnly(expectedYear, expectedMonth, expectedDay));
+    }
+
+    [Fact]
+    public void Item_Expiring_Today_Should_Be_Due_Today_At_Night_In_Argentina()
+    {
+        var nightInArgentina = new DateTime(2026, 12, 9, 1, 0, 0, DateTimeKind.Utc);
+        var today = ExpirationRules.TodayAt(nightInArgentina);
+        var expiration = new DateOnly(2026, 12, 8);
+
+        today.ShouldBe(expiration);
+        ExpirationRules.DaysUntilExpiration(expiration, today).ShouldBe(0);
+    }
+
+    [Fact]
+    public void Item_Expiring_In_Four_Days_Should_Not_Be_Expiring_Soon_At_Night_In_Argentina()
+    {
+        var nightInArgentina = new DateTime(2026, 12, 9, 1, 0, 0, DateTimeKind.Utc);
+        var today = ExpirationRules.TodayAt(nightInArgentina);
+
+        ExpirationRules
+            .IsExpiringSoon(PantryItemStatus.Active, new DateOnly(2026, 12, 12), today)
+            .ShouldBeFalse();
+    }
 }

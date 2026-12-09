@@ -9,7 +9,6 @@ using Volo.Abp.Domain.Entities;
 using Volo.Abp.Modularity;
 using Volo.Abp.Security.Claims;
 using Xunit;
-using System.Linq;
 using Volo.Abp;
 
 namespace SmartPantry.PantryItems;
@@ -215,7 +214,7 @@ public abstract class PantryItemAppServiceTests<TModule> : SmartPantryApplicatio
     public async Task Should_Flag_Expiring_Soon_According_To_Threshold(int offset, bool expected)
     {
         var product = await CreateSampleProductAsync("7790010");
-        var today = ExpirationRules.TodayUtc();
+        var today = ExpirationRules.Today();
 
         var created = await _pantryItemAppService.CreateAsync(new CreatePantryItemDto
         {
@@ -253,7 +252,7 @@ public abstract class PantryItemAppServiceTests<TModule> : SmartPantryApplicatio
         var created = await _pantryItemAppService.CreateAsync(new CreatePantryItemDto
         {
             ProductId = product.Id,
-            ExpirationDate = ExpirationRules.TodayUtc().AddDays(-1)
+            ExpirationDate = ExpirationRules.Today().AddDays(-1)
         });
         created.IsExpiringSoon.ShouldBeTrue();
 
@@ -270,7 +269,7 @@ public abstract class PantryItemAppServiceTests<TModule> : SmartPantryApplicatio
         var created = await _pantryItemAppService.CreateAsync(new CreatePantryItemDto
         {
             ProductId = product.Id,
-            ExpirationDate = ExpirationRules.TodayUtc().AddDays(2)
+            ExpirationDate = ExpirationRules.Today().AddDays(2)
         });
 
         var list = await _pantryItemAppService.GetListAsync(new GetPantryItemListDto());
@@ -591,7 +590,7 @@ public abstract class PantryItemAppServiceTests<TModule> : SmartPantryApplicatio
     public async Task Single_Batch_Has_No_UseFirst()
     {
         var product = await CreateSampleProductAsync("7790040");
-        var today = ExpirationRules.TodayUtc();
+        var today = ExpirationRules.Today();
 
         var item = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(10));
 
@@ -603,7 +602,7 @@ public abstract class PantryItemAppServiceTests<TModule> : SmartPantryApplicatio
     public async Task Two_Batches_Mark_The_One_That_Expires_First()
     {
         var product = await CreateSampleProductAsync("7790041");
-        var today = ExpirationRules.TodayUtc();
+        var today = ExpirationRules.Today();
 
         var later = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(30));
         var sooner = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(10));
@@ -620,7 +619,7 @@ public abstract class PantryItemAppServiceTests<TModule> : SmartPantryApplicatio
     public async Task Three_Batches_Mark_Only_The_Earliest()
     {
         var product = await CreateSampleProductAsync("7790042");
-        var today = ExpirationRules.TodayUtc();
+        var today = ExpirationRules.Today();
 
         var b = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(20));
         var a = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(5));
@@ -635,7 +634,7 @@ public abstract class PantryItemAppServiceTests<TModule> : SmartPantryApplicatio
     public async Task Batch_Without_Date_Does_Not_Enter_Fefo()
     {
         var product = await CreateSampleProductAsync("7790043");
-        var today = ExpirationRules.TodayUtc();
+        var today = ExpirationRules.Today();
 
         var dated = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(10));
         var undated = await CreateItemAsync(product.Id, 1m, "u");
@@ -648,7 +647,7 @@ public abstract class PantryItemAppServiceTests<TModule> : SmartPantryApplicatio
     public async Task Consumed_Batch_Has_No_UseFirst_And_Mark_Moves_To_Next()
     {
         var product = await CreateSampleProductAsync("7790044");
-        var today = ExpirationRules.TodayUtc();
+        var today = ExpirationRules.Today();
 
         var first = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(5));
         var second = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(15));
@@ -671,7 +670,7 @@ public abstract class PantryItemAppServiceTests<TModule> : SmartPantryApplicatio
     public async Task Partial_Consume_Keeps_UseFirst_On_The_Same_Batch()
     {
         var product = await CreateSampleProductAsync("7790045");
-        var today = ExpirationRules.TodayUtc();
+        var today = ExpirationRules.Today();
 
         var sooner = await CreateItemAsync(product.Id, 500m, "g", today.AddDays(5));
         await CreateItemAsync(product.Id, 500m, "g", today.AddDays(20));
@@ -686,7 +685,7 @@ public abstract class PantryItemAppServiceTests<TModule> : SmartPantryApplicatio
     public async Task Another_Users_Batches_Do_Not_Count_For_Fefo()
     {
         var product = await CreateSampleProductAsync("7790046");
-        var today = ExpirationRules.TodayUtc();
+        var today = ExpirationRules.Today();
 
         var mine = await CreateItemAsync(product.Id, 1m, "u", today.AddDays(30));
 

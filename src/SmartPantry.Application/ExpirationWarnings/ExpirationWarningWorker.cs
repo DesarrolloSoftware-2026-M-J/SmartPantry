@@ -28,7 +28,7 @@ public class ExpirationWarningWorker : AsyncPeriodicBackgroundWorkerBase
         {
             var processor = workerContext.ServiceProvider.GetRequiredService<ExpirationWarningProcessor>();
 
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var today = ExpirationRules.Today();
 
             var result = await processor.ProcessAsync(today);
 

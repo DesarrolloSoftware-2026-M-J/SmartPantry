@@ -1,7 +1,8 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using SmartPantry.ExpirationWarnings;
 using SmartPantry.PantryItems;
 using SmartPantry.Products;
+using System;
+using System.Threading.Tasks;
 using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
@@ -51,7 +52,7 @@ public class PantryDemoDataSeedContributor : IDataSeedContributor, ITransientDep
         var pan = await GetOrCreateProductAsync("Pan lactal", "Fargo", "9990000000003");
         var arroz = await GetOrCreateProductAsync("Arroz largo fino", "Gallo", "9990000000004");
 
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = ExpirationRules.Today();
 
         await AddItemAsync(OwnerA, yogur, today.AddDays(10));  
         await AddItemAsync(OwnerA, leche, today.AddDays(3));   
