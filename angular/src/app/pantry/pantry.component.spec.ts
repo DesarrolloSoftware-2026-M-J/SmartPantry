@@ -38,6 +38,7 @@ describe('PantryComponent', () => {
     getList: vi.fn(),
     update: vi.fn(),
     updateNote: vi.fn(),
+    consume: vi.fn(),
     markAsConsumed: vi.fn(),
     delete: vi.fn(),
   };
@@ -138,21 +139,8 @@ describe('PantryComponent', () => {
     await render();
 
     expect(buttonByKey('::Pantry:Edit')).toBeUndefined();
-    expect(buttonByKey('::Pantry:MarkAsConsumed')).toBeUndefined();
+    expect(buttonByKey('::Pantry:Consume')).toBeUndefined();
     expect(buttonByKey('::Pantry:Delete')).toBeDefined();
-  });
-
-  it('marca como consumido tras confirmar y recarga la lista', async () => {
-    service.getList.mockReturnValue(of({ items: [makeItem()], totalCount: 1 }));
-    service.markAsConsumed.mockReturnValue(of(makeItem({ status: PantryItemStatus.Consumed })));
-    await render();
-
-    buttonByKey('::Pantry:MarkAsConsumed')!.click();
-    await refresh();
-
-    expect(service.markAsConsumed).toHaveBeenCalledWith('item-1', { skipHandleError: true });
-    expect(toaster.success).toHaveBeenCalled();
-    expect(service.getList.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 
   it('elimina el item tras confirmar', async () => {
@@ -435,6 +423,199 @@ describe('PantryComponent', () => {
       expect(toaster.error).toHaveBeenCalledWith('La nota no puede superar los 500 caracteres.');
       expect(component.noteEditing()).not.toBeNull();
       expect(component.noteControl.value).toBe('hola');
+    });
+  });
+  describe('consumo parcial', () => {
+    const openConsume = async () => {
+      buttonByKey('::Pantry:Consume')!.click();
+      await refresh();
+    };
+
+    it('abre el panel con toda la cantidad precargada', async () => {
+      service.getList.mockReturnValue(
+        of({ items: [makeItem({ quantity: 500, unit: 'g' })], totalCount: 1 }),
+      );
+      await render();
+      await openConsume();
+
+      expect(component.consumeEditing()?.id).toBe('item-1');
+      expect(component.consumeControl.value).toBe(500);
+      expect(html().querySelector('.consume-panel')).not.toBeNull();
+    });
+
+    it('consume una parte, manda la cantidad, avisa y recarga', async () => {
+      service.getList.mockReturnValue(
+        of({ items: [makeItem({ quantity: 500, unit: 'g' })], totalCount: 1 }),
+      );
+      service.consume.mockReturnValue(of(makeItem({ quantity: 300, unit: 'g' })));
+      await render();
+      await openConsume();
+
+      component.consumeControl.setValue(200);
+      component.saveConsume();
+
+      expect(service.consume).toHaveBeenCalledWith(
+        'item-1',
+        { amount: 200 },
+        { skipHandleError: true },
+      );
+      expect(toaster.success).toHaveBeenCalledWith(
+        '::Pantry:ConsumedPartial',
+        undefined,
+        { messageLocalizationParams: ['200 g', '300 g'] },
+      );
+      expect(component.consumeEditing()).toBeNull();
+      expect(service.getList.mock.calls.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('si pide todo lo que queda, manda amount nulo (consumo total)', async () => {
+      service.getList.mockReturnValue(
+        of({ items: [makeItem({ quantity: 500, unit: 'g' })], totalCount: 1 }),
+      );
+      service.consume.mockReturnValue(of(makeItem({ status: PantryItemStatus.Consumed })));
+      await render();
+      await openConsume();
+
+      component.saveConsume();
+
+      expect(service.consume).toHaveBeenCalledWith(
+        'item-1',
+        { amount: null },
+        { skipHandleError: true },
+      );
+      expect(toaster.success).toHaveBeenCalledWith('::Pantry:ConsumedAll');
+    });
+
+    it('un item sin cantidad se consume completo, sin campo de cantidad', async () => {
+      service.getList.mockReturnValue(
+        of({ items: [makeItem({ quantity: undefined, unit: undefined })], totalCount: 1 }),
+      );
+      service.consume.mockReturnValue(of(makeItem({ status: PantryItemStatus.Consumed })));
+      await render();
+      await openConsume();
+
+      expect(html().querySelector('#consume-amount')).toBeNull();
+      expect(html().textContent).toContain('::Pantry:ConsumeWholeItem');
+
+      component.saveConsume();
+
+      expect(service.consume).toHaveBeenCalledWith(
+        'item-1',
+        { amount: null },
+        { skipHandleError: true },
+      );
+    });
+
+    it.each([0, -1, null])('no llama al servidor con cantidad %s', async value => {
+      service.getList.mockReturnValue(
+        of({ items: [makeItem({ quantity: 500, unit: 'g' })], totalCount: 1 }),
+      );
+      await render();
+      await openConsume();
+
+      component.consumeControl.setValue(value);
+      component.saveConsume();
+
+      expect(service.consume).not.toHaveBeenCalled();
+      expect(component.consumeEditing()).not.toBeNull();
+    });
+
+    it('no llama al servidor si supera lo que queda y muestra el mensaje', async () => {
+      service.getList.mockReturnValue(
+        of({ items: [makeItem({ quantity: 500, unit: 'g' })], totalCount: 1 }),
+      );
+      await render();
+      await openConsume();
+
+      component.consumeControl.setValue(600);
+      component.saveConsume();
+      await refresh();
+
+      expect(service.consume).not.toHaveBeenCalled();
+      expect(html().textContent).toContain('::Pantry:ConsumeAmountTooHigh');
+    });
+
+    it('cancelar cierra el panel sin llamar al servidor', async () => {
+      service.getList.mockReturnValue(of({ items: [makeItem()], totalCount: 1 }));
+      await render();
+      await openConsume();
+
+      component.cancelConsume();
+
+      expect(component.consumeEditing()).toBeNull();
+      expect(service.consume).not.toHaveBeenCalled();
+    });
+
+    it('avisa, cierra el panel y recarga si el item ya no existe (404)', async () => {
+      service.getList.mockReturnValue(of({ items: [makeItem()], totalCount: 1 }));
+      service.consume.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
+      await render();
+      await openConsume();
+
+      component.saveConsume();
+
+      expect(toaster.warn).toHaveBeenCalledWith('::Pantry:ItemNotFound');
+      expect(component.consumeEditing()).toBeNull();
+      expect(service.getList.mock.calls.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('muestra el mensaje del servidor ante un 400 y deja el panel abierto', async () => {
+      service.getList.mockReturnValue(of({ items: [makeItem()], totalCount: 1 }));
+      service.consume.mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 400,
+              error: { error: { message: 'No podés consumir más de lo que queda (2).' } },
+            }),
+        ),
+      );
+      await render();
+      await openConsume();
+
+      component.consumeControl.setValue(1);
+      component.saveConsume();
+
+      expect(toaster.error).toHaveBeenCalledWith('No podés consumir más de lo que queda (2).');
+      expect(component.consumeEditing()).not.toBeNull();
+    });
+  });
+
+  describe('insignia "usá este primero"', () => {
+    const badges = () => html().querySelectorAll('.use-first-badge');
+
+    it('aparece solo en el lote marcado', async () => {
+      service.getList.mockReturnValue(
+        of({
+          items: [makeItem({ useFirst: true }), makeItem({ id: 'item-2', useFirst: false })],
+          totalCount: 2,
+        }),
+      );
+      await render();
+
+      expect(badges().length).toBe(1);
+      expect(badges()[0].textContent).toContain('::Pantry:UseFirst');
+      expect(badges()[0].querySelector('i')).not.toBeNull();
+    });
+
+    it('no aparece si ningún lote está marcado', async () => {
+      service.getList.mockReturnValue(of({ items: [makeItem()], totalCount: 1 }));
+      await render();
+
+      expect(badges().length).toBe(0);
+    });
+
+    it('convive con la insignia de vencimiento', async () => {
+      service.getList.mockReturnValue(
+        of({
+          items: [makeItem({ useFirst: true, daysUntilExpiration: 1, isExpiringSoon: true })],
+          totalCount: 1,
+        }),
+      );
+      await render();
+
+      expect(badges().length).toBe(1);
+      expect(html().querySelectorAll('.expiry-badge').length).toBe(1);
     });
   });
   describe('advertencias por preferencias', () => {
