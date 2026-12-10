@@ -57,4 +57,9 @@ jobs:
       - run: corepack enable
       - run: yarn install --frozen-lockfile
       - run: yarn build
-    
+      - run: yarn test --no-watch
+      - run: corepack enable
+      - run: yarn install --frozen-lockfile
+      - run: yarn build
+      - run: yarn test --no-watch
+      - run: yarn test --no-watch
