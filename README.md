@@ -24,21 +24,23 @@ Antes de la primera ejecución hay que apuntar la solución a tu base local. Mod
 1. `src/SmartPantry.HttpApi.Host/appsettings.json`
 2. `src/SmartPantry.DbMigrator/appsettings.json`
  
-Ejemplo con SQL Server Express (autenticación de Windows, sin usuario ni contraseña):
- 
+Por defecto el repositorio usa `Server=.`, que es la instancia por defecto de SQL Server en la misma PC (autenticación de Windows, sin usuario ni contraseña):
+
 ```json
 "ConnectionStrings": {
-  "Default": "Server=.\\SQLEXPRESS;Database=SmartPantry;Trusted_Connection=True;TrustServerCertificate=True;"
+  "Default": "Server=.;Database=SmartPantry;Trusted_Connection=True;TrustServerCertificate=true"
 }
 ```
- 
-Si usás LocalDB, reemplazá el servidor por `(localdb)\\MSSQLLocalDB`. Si tu instancia tiene otro nombre, es el que aparece en SSMS al conectarte.
+
+Si tu instalación es SQL Server Express, usá `Server=.\\SQLEXPRESS`. Si usás LocalDB, `Server=(localdb)\\MSSQLLocalDB`. El nombre exacto es el que aparece en SSMS al conectarte. Si tenés que cambiarlo para tu PC, no subas ese cambio al repositorio.
  
 Si usaras un servidor remoto, un usuario SQL o una contraseña, no los versiones: usá User Secrets o la variable de entorno `ConnectionStrings__Default`.
  
 ### Variables de configuración
  
-Están en `src/SmartPantry.HttpApi.Host/appsettings.json`. No hace falta ninguna clave ni credencial: Open Food Facts es una API pública. El repositorio no contiene credenciales.
+Están en `src/SmartPantry.HttpApi.Host/appsettings.json`. No hace falta ninguna clave ni credencial: Open Food Facts es una API pública.
+
+`AuthServer:CertificatePassPhrase` y `StringEncryption:DefaultPassPhrase` son valores de desarrollo generados por la plantilla de ABP; no protegen datos reales. En un entorno productivo se reemplazan con variables de entorno (`AuthServer__CertificatePassPhrase`, `StringEncryption__DefaultPassPhrase`) y no se versionan.
  
 | Clave | Para qué sirve | Valor por defecto |
 |---|---|---|
@@ -322,7 +324,7 @@ La aplicación consulta Open Food Facts desde el backend. Angular nunca lo llama
  
 - **Código de barras:** `OpenFoodFactsProductCatalogClient` (en `HttpApi.Host`), registrado con `IHttpClientFactory` y usado desde `Application` a través de la interfaz `IExternalProductCatalogClient`.
 - **Texto libre:** Search-a-licious (`OpenFoodFacts:SearchBaseUrl`).
-- **Configuración:** ver "Variables de configuración". No se usan claves ni credenciales.
+- **Configuración:** ver "Variables de configuración". La API externa no requiere claves; los passphrases de ABP son sólo de desarrollo.
 - **Origen de los datos:** el detalle indica que la información viene de Open Food Facts. La aplicación no garantiza que los datos de terceros sean completos ni exactos, y no ofrece consejo médico.
 - **Registro de cada llamada:** tipo (código o texto), duración, resultado (éxito o error) y fecha, en la tabla `AppExternalCallLogs`. No se guardan tokens, datos de autenticación ni la respuesta completa.
 - **Pruebas:** mock de `IExternalProductCatalogClient` y respuestas HTTP simuladas, sin Internet.
