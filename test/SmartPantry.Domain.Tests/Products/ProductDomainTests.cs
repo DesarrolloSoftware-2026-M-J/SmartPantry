@@ -24,7 +24,7 @@ public class ProductDomainTests
     [InlineData("")]
     [InlineData(" ")]
     [InlineData(null)]
-    public void Should_Reject_Empty_Name(string invalidName)
+    public void Should_Reject_Empty_Name(string? invalidName)
     {
         var id = Guid.NewGuid();
 
