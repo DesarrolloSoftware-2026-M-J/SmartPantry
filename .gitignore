@@ -718,3 +718,4 @@ tempkey.jwk
 # Resultados de cobertura locales
 TestResults/
 coverage-report/
+desktop.ini
