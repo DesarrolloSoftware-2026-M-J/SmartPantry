@@ -715,4 +715,6 @@ tempkey.rsa
 tempkey.jwk
 
 
-main
+# Resultados de cobertura locales
+TestResults/
+coverage-report/
