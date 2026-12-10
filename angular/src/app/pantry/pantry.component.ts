@@ -1,4 +1,4 @@
-  import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -37,6 +37,10 @@ export class PantryComponent implements OnInit {
   noteEditing = signal<PantryItemDto | null>(null);
   savingNote = signal(false);
   noteControl = this.fb.control<string>('', [Validators.maxLength(this.maxNoteLength)]);
+
+  consumeEditing = signal<PantryItemDto | null>(null);
+  savingConsume = signal(false);
+  consumeControl = this.fb.control<number | null>(null);
 
   form = this.fb.group({
     quantity: this.fb.control<number | null>(null, [Validators.min(0.001)]),
@@ -92,6 +96,11 @@ export class PantryComponent implements OnInit {
       return { key: '::Pantry:ExpiresTomorrow', css: 'bg-warning text-dark', days };
     }
     return { key: '::Pantry:ExpiresInDays', css: 'bg-warning text-dark', days };
+  }
+
+  /** Cantidad con su unidad, por ejemplo "300 g". Sin unidad, solo el número. */
+  formatAmount(value: number | null | undefined, unit: string | null | undefined): string {
+    return unit ? `${value} ${unit}` : `${value}`;
   }
 
   startEdit(item: PantryItemDto): void {
@@ -174,20 +183,63 @@ export class PantryComponent implements OnInit {
       });
   }
 
-  consume(item: PantryItemDto): void {
-    this.confirmation
-      .info('::Pantry:ConfirmConsumeMessage', '::Pantry:ConfirmConsumeTitle')
-      .subscribe(status => {
-        if (status !== Confirmation.Status.confirm) {
-          return;
-        }
-        this.pantryItemService.markAsConsumed(item.id!, { skipHandleError: true }).subscribe({
-          next: () => {
-            this.toaster.success('::Pantry:MarkedAsConsumed');
-            this.list.get();
-          },
-          error: err => this.onActionError(err),
-        });
+  startConsume(item: PantryItemDto): void {
+    this.consumeEditing.set(item);
+    if (item.quantity != null) {
+      // Con cantidad: viene precargada con todo lo que queda; se puede bajar.
+      this.consumeControl.setValidators([
+        Validators.required,
+        Validators.min(0.001),
+        Validators.max(item.quantity),
+      ]);
+      this.consumeControl.reset(item.quantity);
+    } else {
+      // Sin cantidad: el backend solo permite consumir completo.
+      this.consumeControl.clearValidators();
+      this.consumeControl.reset(null);
+    }
+    this.consumeControl.updateValueAndValidity();
+  }
+
+  cancelConsume(): void {
+    this.consumeEditing.set(null);
+  }
+
+  saveConsume(): void {
+    const item = this.consumeEditing();
+    if (!item) {
+      return;
+    }
+    if (this.consumeControl.invalid) {
+      this.consumeControl.markAsTouched();
+      return;
+    }
+
+    // Amount nulo = consumo total. Si pide todo lo que queda, también va nulo.
+    const typed = item.quantity != null ? this.consumeControl.value : null;
+    const consumesAll = typed == null || typed >= (item.quantity ?? 0);
+    const amount = consumesAll ? null : typed;
+
+    this.savingConsume.set(true);
+    this.pantryItemService
+      .consume(item.id!, { amount }, { skipHandleError: true })
+      .pipe(finalize(() => this.savingConsume.set(false)))
+      .subscribe({
+        next: result => {
+          if (amount == null) {
+            this.toaster.success('::Pantry:ConsumedAll');
+          } else {
+            this.toaster.success('::Pantry:ConsumedPartial', undefined, {
+              messageLocalizationParams: [
+                this.formatAmount(amount, item.unit),
+                this.formatAmount(result.quantity, item.unit),
+              ],
+            });
+          }
+          this.consumeEditing.set(null);
+          this.list.get();
+        },
+        error: err => this.onActionError(err),
       });
   }
 
@@ -212,8 +264,8 @@ export class PantryComponent implements OnInit {
     if (err?.status === 404) {
       this.toaster.warn('::Pantry:ItemNotFound');
       this.editing.set(null);
-      this.editing.set(null);
       this.noteEditing.set(null);
+      this.consumeEditing.set(null);
       this.list.get();
       return;
     }
