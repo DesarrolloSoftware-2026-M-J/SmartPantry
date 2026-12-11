@@ -1,0 +1,186 @@
+<div class="container pb-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h2 class="mb-0">{{ '::Household:Title' | abpLocalization }}</h2>
+    @if (!loading() && !error()) {
+    <span class="text-muted small household-count">
+      {{ '::Household:Count' | abpLocalization: countParams() }}
+    </span>
+    }
+  </div>
+  <p class="text-muted">{{ '::Household:Help' | abpLocalization }}</p>
+
+  @if (loading()) {
+  <div class="text-center my-5" role="status">
+    <div class="spinner-border" aria-hidden="true"></div>
+    <p class="mt-2">{{ '::Household:Loading' | abpLocalization }}</p>
+  </div>
+  } @else if (error()) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+    <span>{{ '::Household:LoadError' | abpLocalization }}</span>
+    <button type="button" class="btn btn-outline-danger btn-sm" (click)="load()">
+      {{ '::Preferences:Retry' | abpLocalization }}
+    </button>
+  </div>
+  } @else {
+  @if (formOpen()) {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate class="card card-body mb-4">
+    <h3 class="h5">
+      {{ (editingId() ? '::Household:EditMember' : '::Household:NewMember') | abpLocalization }}
+    </h3>
+
+    <div class="mb-3">
+      <label for="memberName" class="form-label">{{ '::Household:Name' | abpLocalization }}</label>
+      <input id="memberName"
+             type="text"
+             class="form-control"
+             [class.is-invalid]="nameError()"
+             formControlName="name"
+             [attr.maxlength]="maxNameLength"
+             [attr.placeholder]="'::Household:NamePlaceholder' | abpLocalization" />
+      @if (nameError()) {
+      <div class="invalid-feedback d-block">{{ '::Household:NameInvalid' | abpLocalization }}</div>
+      }
+    </div>
+
+    <fieldset class="mb-3">
+      <legend class="h6">{{ '::Preferences:Allergens' | abpLocalization }}</legend>
+      <div class="form-text mb-2">{{ '::Preferences:AllergensHelp' | abpLocalization }}</div>
+      <div class="row">
+        @for (option of allergenOptions; track option.value) {
+        <div class="col-12 col-sm-6 col-md-4">
+          <div class="form-check">
+            <input #box
+                   type="checkbox"
+                   class="form-check-input"
+                   [id]="'member-allergen-' + option.value"
+                   [checked]="isAllergenSelected(option.value)"
+                   (change)="toggleAllergen(option.value, box.checked)" />
+            <label class="form-check-label" [for]="'member-allergen-' + option.value">
+              {{ option.labelKey | abpLocalization }}
+            </label>
+          </div>
+        </div>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-3">
+      <legend class="h6">{{ '::Preferences:Ingredients' | abpLocalization }}</legend>
+      <div class="form-text mb-2">{{ '::Preferences:IngredientsHelp' | abpLocalization }}</div>
+
+      <div class="input-group mb-2">
+        <input id="memberIngredient"
+               type="text"
+               list="household-ingredient-suggestions"
+               class="form-control"
+               [formControl]="newIngredient"
+               [attr.maxlength]="maxItemLength"
+               [attr.placeholder]="'::Preferences:IngredientPlaceholder' | abpLocalization"
+               [attr.aria-label]="'::Preferences:IngredientPlaceholder' | abpLocalization"
+               (keydown.enter)="$event.preventDefault(); addIngredient()" />
+        <button type="button" class="btn btn-outline-primary" (click)="addIngredient()">
+          {{ '::Preferences:Add' | abpLocalization }}
+        </button>
+      </div>
+      <datalist id="household-ingredient-suggestions">
+        @for (term of ingredientSuggestions; track term) {
+        <option [value]="term"></option>
+        }
+      </datalist>
+      @if (ingredientsFull()) {
+      <div class="text-danger small mb-2">
+        {{ '::Preferences:TooManyIngredients' | abpLocalization }}
+      </div>
+      }
+
+      @if (form.controls.ingredients.value.length === 0) {
+      <div class="text-muted small">{{ '::Preferences:NoIngredients' | abpLocalization }}</div>
+      } @else {
+      <div class="d-flex flex-wrap gap-2">
+        @for (ingredient of form.controls.ingredients.value; track ingredient) {
+        <span class="badge text-bg-secondary d-inline-flex align-items-center gap-2">
+          {{ ingredient }}
+          <button type="button"
+                  class="btn btn-sm p-0 border-0 text-white lh-1"
+                  [attr.aria-label]="'::Preferences:Remove' | abpLocalization"
+                  (click)="removeIngredient(ingredient)">
+            &times;
+          </button>
+        </span>
+        }
+      </div>
+      }
+    </fieldset>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ '::Household:Save' | abpLocalization }}
+      </button>
+      <button type="button" class="btn btn-outline-secondary" [disabled]="saving()" (click)="cancel()">
+        {{ '::Household:Cancel' | abpLocalization }}
+      </button>
+    </div>
+  </form>
+  } @else {
+  @if (canAdd()) {
+  <button type="button" class="btn btn-primary mb-3" (click)="startCreate()">
+    {{ '::Household:AddMember' | abpLocalization }}
+  </button>
+  } @else {
+  <div class="alert alert-info household-full" role="status">
+    {{ '::Household:Full' | abpLocalization }}
+  </div>
+  }
+  }
+
+  @if (members().length === 0) {
+  <div class="text-muted household-empty">{{ '::Household:Empty' | abpLocalization }}</div>
+  } @else {
+  <div class="row g-3">
+    @for (member of members(); track member.id) {
+    <div class="col-12 col-md-6">
+      <div class="card h-100 household-member">
+        <div class="card-body">
+          <h3 class="h5 card-title">{{ member.name }}</h3>
+
+          <div class="mb-2">
+            @if ((member.allergens ?? []).length === 0) {
+            <span class="text-muted small">{{ '::Household:NoAllergens' | abpLocalization }}</span>
+            } @else {
+            @for (tag of member.allergens ?? []; track tag) {
+            <span class="badge text-bg-danger me-1">
+              @if (allergenLabelKey(tag); as key) {
+              {{ key | abpLocalization }}
+              } @else {
+              {{ tag }}
+              }
+            </span>
+            }
+            }
+          </div>
+
+          <div>
+            @if ((member.ingredients ?? []).length === 0) {
+            <span class="text-muted small">{{ '::Household:NoIngredients' | abpLocalization }}</span>
+            } @else {
+            @for (ingredient of member.ingredients ?? []; track ingredient) {
+            <span class="badge text-bg-secondary me-1">{{ ingredient }}</span>
+            }
+            }
+          </div>
+        </div>
+        <div class="card-footer d-flex gap-2">
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="startEdit(member)">
+            {{ '::Household:Edit' | abpLocalization }}
+          </button>
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="remove(member)">
+            {{ '::Household:Delete' | abpLocalization }}
+          </button>
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+  }
+  }
+</div>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="Code Coverage">
+        <Configuration>
+          <Format>Cobertura</Format>
+          <CodeCoverage>
+            <ModulePaths>
+            <Include>
+              <ModulePath>.*SmartPantry\.Domain\.dll$</ModulePath>
+              <ModulePath>.*SmartPantry\.Application\.dll$</ModulePath>
+            </Include>
+          </ModulePaths>
+            <IncludeTestAssembly>False</IncludeTestAssembly>
+            <Sources>
+              <Exclude>
+                <Source>.*[\\/]obj[\\/].*</Source>
+                <Source>.*Dto\.cs$</Source>
+                <Source>.*Module\.cs$</Source>
+                <Source>.*Configurator\.cs$</Source>
+                <Source>.*Consts\.cs$</Source>
+                <Source>.*ErrorCodes\.cs$</Source>
+                <Source>.*Mappers\.cs$</Source>
+                <Source>.*DataSeedContributor\.cs$</Source>
+                <Source>.*[\\/]Properties[\\/].*</Source>
+                <Source>.*[\\/]Data[\\/].*</Source>
+                <Source>.*[\\/]Settings[\\/].*</Source>
+                <Source>.*[\\/]Identity[\\/].*</Source>
+                <Source>.*[\\/]Localization[\\/].*</Source>
+                <Source>.*[\\/]MultiTenancy[\\/].*</Source>
+              </Exclude>
+            </Sources>
+            <Attributes>
+              <Exclude>
+                <Attribute>^System\.CodeDom\.Compiler\.GeneratedCodeAttribute$</Attribute>
+                <Attribute>^System\.Runtime\.CompilerServices\.CompilerGeneratedAttribute$</Attribute>
+                <Attribute>^System\.Diagnostics\.CodeAnalysis\.ExcludeFromCodeCoverageAttribute$</Attribute>
+              </Exclude>
+            </Attributes>
+          </CodeCoverage>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

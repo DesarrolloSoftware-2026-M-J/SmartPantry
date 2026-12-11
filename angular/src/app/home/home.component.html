@@ -1,0 +1,20 @@
+<div class="home-hero text-center py-5">
+  <h1 class="mb-3">{{ '::Home:Title' | abpLocalization }}</h1>
+  <p class="lead text-muted mb-4">{{ '::Home:Subtitle' | abpLocalization }}</p>
+
+  @if (hasLoggedIn) {
+  <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+    <a class="btn btn-primary" routerLink="/products/search">
+      {{ '::Home:SearchProducts' | abpLocalization }}
+    </a>
+    <a class="btn btn-outline-primary" routerLink="/pantry">
+      {{ '::Home:MyPantry' | abpLocalization }}
+    </a>
+  </div>
+  } @else {
+  <p class="text-muted">{{ '::Home:LoginHelp' | abpLocalization }}</p>
+  <button type="button" class="btn btn-primary" (click)="login()">
+    {{ '::Home:Login' | abpLocalization }}
+  </button>
+  }
+</div>

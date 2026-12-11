@@ -1,0 +1,14 @@
+{
+  "Culture": "en-GB",
+  "Texts": {
+    "AppName": "SmartPantry",
+    "Menu:Home": "Home",
+    "LongWelcomeMessage": "Welcome to the application. This is a startup project based on the ABP framework. For more information visit",
+    "Welcome": "Welcome",
+    "SmartPantry:UserPreferenceItemTooLong": "Each item can have at most {Max} characters.",
+    "SmartPantry:HouseholdMemberNameInvalid": "The name must be between {Min} and {Max} characters.",
+    "SmartPantry:HouseholdMemberNameDuplicated": "You already have a member with that name.",
+    "SmartPantry:HouseholdMemberTooMany": "You can add up to {Max} members.",
+    "SmartPantry:UserPreferenceTooManyItems": "Each list can have at most {Max} elements."
+  }
+}
