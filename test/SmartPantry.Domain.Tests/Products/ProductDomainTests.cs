@@ -30,7 +30,7 @@ public class ProductDomainTests
 
         Assert.Throws<ArgumentException>(() =>
         {
-            new Product(id, invalidName, "Serranitas", "123456");
+            new Product(id, invalidName!, "Serranitas", "123456");
         });
     }
 
