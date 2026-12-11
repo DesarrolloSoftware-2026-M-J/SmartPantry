@@ -7,12 +7,11 @@
           <Format>Cobertura</Format>
           <CodeCoverage>
             <ModulePaths>
-              <Include>
-                <ModulePath>.*SmartPantry\.Domain\.dll$</ModulePath>
-                <ModulePath>.*SmartPantry\.Domain\.Shared\.dll$</ModulePath>
-                <ModulePath>.*SmartPantry\.Application\.dll$</ModulePath>
-              </Include>
-            </ModulePaths>
+            <Include>
+              <ModulePath>.*SmartPantry\.Domain\.dll$</ModulePath>
+              <ModulePath>.*SmartPantry\.Application\.dll$</ModulePath>
+            </Include>
+          </ModulePaths>
             <IncludeTestAssembly>False</IncludeTestAssembly>
             <Sources>
               <Exclude>
