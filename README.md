@@ -121,7 +121,7 @@ dotnet test ./SmartPantry.slnx --configuration Release --no-build
 
 ### Cobertura unitaria
 
-Se mide sobre el código propio de `Domain`, `Domain.Shared` y `Application`. `CodeCoverage.runsettings` excluye los DTOs, los módulos, la configuración, los seeds y el código generado. Los tests de los AppServices se escriben en `Application.Tests` y se ejecutan desde `EntityFrameworkCore.Tests`, por eso se corren los tres proyectos y se consolidan los informes sin promediar porcentajes.
+Se mide sobre el código propio de `Domain` y `Application`. `CodeCoverage.runsettings` excluye los DTOs, los módulos, la configuración, los seeds y el código generado. Los tests de los AppServices se escriben en `Application.Tests` y se ejecutan desde `EntityFrameworkCore.Tests`, por eso se corren los tres proyectos y se consolidan los informes sin promediar porcentajes.
 
 ```powershell
 foreach ($p in "SmartPantry.Domain.Tests","SmartPantry.Application.Tests","SmartPantry.EntityFrameworkCore.Tests") {
@@ -131,7 +131,7 @@ dotnet tool install -g dotnet-reportgenerator-globaltool
 reportgenerator -reports:".\TestResults\**\*.cobertura.xml" -targetdir:".\coverage-report" -reporttypes:"Html;TextSummary"
 ```
 
-**Resultado (10/12/2026): 98,2 % de cobertura de líneas (772 de 786).** `ExpirationWarningWorker` queda en 0 % porque en los tests el worker está deshabilitado; solo agenda la ejecución, y la lógica que corre está en `ExpirationWarningProcessor`, cubierto al 100 %.
+**Resultado (11/12/2026): 97,97 % de cobertura de líneas (435 de 444).** Se midió con las 361 pruebas en verde, incluidas las de integración que ejecutan `ExpirationWarningWorker` dos veces y comprueban que las advertencias no se duplican.
  
 Frontend (desde `angular/`):
  

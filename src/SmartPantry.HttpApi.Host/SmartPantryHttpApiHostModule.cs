@@ -315,10 +315,14 @@ public class SmartPantryHttpApiHostModule : AbpModule
         app.UseAuthentication();
         app.UseAbpOpenIddictValidation();
 
+
+
+#pragma warning disable CS0162
         if (MultiTenancyConsts.IsEnabled)
         {
             app.UseMultiTenancy();
         }
+#pragma warning restore CS0162
 
         app.UseUnitOfWork();
         app.UseDynamicClaims();
