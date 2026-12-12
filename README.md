@@ -121,18 +121,21 @@ dotnet test ./SmartPantry.slnx --configuration Release --no-build
 
 ### Cobertura unitaria
 
-Se mide sobre el código propio de `Domain` y `Application`. `CodeCoverage.runsettings` excluye los DTOs, los módulos, la configuración, los seeds y el código generado. Los tests de los AppServices se escriben en `Application.Tests` y se ejecutan desde `EntityFrameworkCore.Tests`, por eso se corren los tres proyectos y se consolidan los informes sin promediar porcentajes.
+El mínimo exigido es **70 % de cobertura de líneas con pruebas unitarias**. Se mide solo sobre `SmartPantry.Domain.Tests` y `SmartPantry.Application.Tests`, con `CodeCoverage.runsettings`. Se excluyen DTOs, migraciones, código generado, clases de configuración y arranque, y `Domain.Shared`. **No se cuentan** las pruebas de `EntityFrameworkCore.Tests` (integración con SQLite en memoria).
+
+Los servicios de aplicación se prueban con repositorios simulados (NSubstitute), sin base de datos ni red.
 
 ```powershell
-foreach ($p in "SmartPantry.Domain.Tests","SmartPantry.Application.Tests","SmartPantry.EntityFrameworkCore.Tests") {
-  dotnet test ".\test\$p\$p.csproj" --settings CodeCoverage.runsettings --collect:"Code Coverage;Format=Cobertura" --results-directory ".\TestResults\$p"
-}
+dotnet test test\SmartPantry.Domain.Tests --configuration Release --collect:"XPlat Code Coverage" --settings CodeCoverage.runsettings --results-directory TestResults
+dotnet test test\SmartPantry.Application.Tests --configuration Release --collect:"XPlat Code Coverage" --settings CodeCoverage.runsettings --results-directory TestResults
 dotnet tool install -g dotnet-reportgenerator-globaltool
-reportgenerator -reports:".\TestResults\**\*.cobertura.xml" -targetdir:".\coverage-report" -reporttypes:"Html;TextSummary"
+reportgenerator -reports:"TestResults\**\*.cobertura.xml" -targetdir:TestResults\report -reporttypes:"Html;TextSummary"
 ```
 
-**Resultado (11/12/2026): 97,97 % de cobertura de líneas (435 de 444).** Se midió con las 361 pruebas en verde, incluidas las de integración que ejecutan `ExpirationWarningWorker` dos veces y comprueban que las advertencias no se duplican.
- 
+**Resultado (12/12/2026): 77,8 % de cobertura de líneas (270 de 347).** Antes de la corrección docente era 26,8 % (93 de 347). La cifra anterior de 97,97 % incluía `EntityFrameworkCore.Tests` y no reflejaba la cobertura unitaria exigida.
+
+Las pruebas de integración (por ejemplo, las que ejecutan `ExpirationWarningWorker` dos veces y comprueban que las advertencias no se duplican) siguen existiendo y corren con `dotnet test ./SmartPantry.slnx`, pero no cuentan para este porcentaje.
+
 Frontend (desde `angular/`):
  
 ```powershell
