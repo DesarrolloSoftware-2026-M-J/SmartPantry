@@ -1,0 +1,16 @@
+﻿:host {
+  display: block;
+  padding-bottom: 4rem; // evita que el footer tape el contenido
+}
+
+.detail-img {
+  width: 100%;
+  max-width: 240px;
+  height: 240px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.detail-img-empty {
+  background: var(--bs-secondary-bg, #e9ecef);
+}

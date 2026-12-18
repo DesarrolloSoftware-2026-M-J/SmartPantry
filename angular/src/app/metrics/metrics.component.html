@@ -1,0 +1,86 @@
+<div class="container pb-5">
+  <h2 class="mb-3">{{ '::Metrics:Title' | abpLocalization }}</h2>
+
+  @if (loading()) {
+  <div class="text-center my-5" role="status">
+    <div class="spinner-border" aria-hidden="true"></div>
+    <p class="mt-2">{{ '::Metrics:Loading' | abpLocalization }}</p>
+  </div>
+  } @else if (error()) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+    <span>{{ '::Metrics:LoadError' | abpLocalization }}</span>
+    <button type="button" class="btn btn-outline-danger btn-sm" (click)="load()">
+      {{ '::Metrics:Retry' | abpLocalization }}
+    </button>
+  </div>
+  } @else if (isEmpty()) {
+  <div class="alert alert-info metrics-empty" role="status">
+    {{ '::Metrics:Empty' | abpLocalization }}
+  </div>
+  } @else {
+  @if (metrics(); as m) {
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="text-muted small">{{ '::Metrics:TotalCalls' | abpLocalization }}</div>
+          <div class="h3 mb-0 metric-total">{{ m.totalCalls ?? 0 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="text-muted small">{{ '::Metrics:ErrorCalls' | abpLocalization }}</div>
+          <div class="h3 mb-0 metric-errors">{{ m.errorCalls ?? 0 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="text-muted small">{{ '::Metrics:AverageDuration' | abpLocalization }}</div>
+          <div class="h3 mb-0 metric-average">
+            @if (m.averageDurationMs != null) {
+            {{ m.averageDurationMs | number: '1.0-0' }} ms
+            } @else {
+            {{ '::Metrics:NotAvailable' | abpLocalization }}
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="h5">{{ '::Metrics:ByType' | abpLocalization }}</h3>
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>{{ '::Metrics:Type' | abpLocalization }}</th>
+          <th class="text-end">{{ '::Metrics:TotalCalls' | abpLocalization }}</th>
+          <th class="text-end">{{ '::Metrics:ErrorCalls' | abpLocalization }}</th>
+          <th class="text-end">{{ '::Metrics:AverageDuration' | abpLocalization }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of m.byType ?? []; track row.callType) {
+        <tr class="type-row">
+          <td>{{ typeLabelKey(row) | abpLocalization }}</td>
+          <td class="text-end">{{ row.totalCalls ?? 0 }}</td>
+          <td class="text-end">{{ row.errorCalls ?? 0 }}</td>
+          <td class="text-end">
+            @if (row.averageDurationMs != null) {
+            {{ row.averageDurationMs | number: '1.0-0' }} ms
+            } @else {
+            {{ '::Metrics:NotAvailable' | abpLocalization }}
+            }
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+  }
+</div>

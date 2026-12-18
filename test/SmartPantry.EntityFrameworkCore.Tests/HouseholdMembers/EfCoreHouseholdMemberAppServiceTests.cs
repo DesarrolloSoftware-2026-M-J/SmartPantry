@@ -1,0 +1,7 @@
+﻿using SmartPantry.EntityFrameworkCore;
+
+namespace SmartPantry.HouseholdMembers;
+
+public class EfCoreHouseholdMemberAppServiceTests : HouseholdMemberAppServiceTests<SmartPantryEntityFrameworkCoreTestModule>
+{
+}
